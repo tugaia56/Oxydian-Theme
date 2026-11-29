@@ -1860,7 +1860,7 @@ public class MainActivity extends AppCompatActivity {
 
     private class Adapter extends RecyclerView.Adapter<Adapter.VH> {
         class VH extends RecyclerView.ViewHolder {
-            final TextView name, pkg, stat;
+            final TextView name, pkg, opts, stat;
             final Button opt;
             final android.widget.CheckBox sw;
             VH(View v) {
@@ -1868,6 +1868,7 @@ public class MainActivity extends AppCompatActivity {
                 opt = v.findViewById(R.id.opt);
                 name = v.findViewById(R.id.name);
                 pkg = v.findViewById(R.id.pkg);
+                opts = v.findViewById(R.id.opts);
                 stat = v.findViewById(R.id.stat);
                 sw = v.findViewById(R.id.sw);
             }
@@ -1883,6 +1884,10 @@ public class MainActivity extends AppCompatActivity {
             AppEntry e = mVisible.get(pos);
             h.name.setText(rowLabel(e));
             h.pkg.setText(e.pkg);
+            String lines = e.ds ? "" : optionLines(e);
+            h.opts.setText(lines);
+            h.opts.setTextColor(it.tugaia56.oxydiantheme.utils.ThemePrefs.accentColor());
+            h.opts.setVisibility(lines.isEmpty() ? View.GONE : View.VISIBLE);
             Integer stObj = mState.get(e.name);
             int stv = stObj == null ? ST_NONE : stObj;
             int color; int label;
@@ -2236,14 +2241,33 @@ public class MainActivity extends AppCompatActivity {
         return ch.isEmpty() ? getString(R.string.variant_default_name, id) : ch;
     }
 
-    /** Nome della riga: app normale = nome + opzioni scelte (se ha varianti e nessuna scelta, "Predefinito"); variante = nome + suo nome. */
+    /** Nome della riga: nome dell'app; le opzioni scelte stanno sotto, una per riga (vedi optionLines). */
     private String rowLabel(AppEntry e) {
         if (e.ds) return e.label;
-        if (e.vid != 0) return e.baseLabel + " \u00b7 " + variantDisplay(e.pkg, e.vid);
-        String ch = optionSummary(e.pkg, e.pkg);
-        if (!ch.isEmpty()) return e.label + " \u00b7 " + ch;
-        if (!ThemePrefs.getVariantIds(e.pkg).isEmpty()) return e.label + " \u00b7 " + getString(R.string.options_default);
+        if (e.vid != 0) {
+            // solo il nome scelto dall'utente: per le varianti con nome automatico bastano le righe delle opzioni sotto
+            String name = ThemePrefs.getVariantName(e.pkg, e.vid);
+            boolean auto = name.isEmpty() || name.equals(String.valueOf(e.vid)) || name.equals(getString(R.string.variant_default_name, e.vid));
+            return auto ? e.baseLabel : e.baseLabel + " · " + name;
+        }
         return e.label;
+    }
+
+    /** Una riga per ogni opzione scelta: "Pulsante - Con bordo". Se l'app ha varianti e nessuna scelta: "Predefinito". */
+    private String optionLines(AppEntry e) {
+        String key = e.vid != 0 ? e.pkg + "#" + e.vid : e.pkg;
+        StringBuilder sb = new StringBuilder();
+        for (OptGroup g : optionGroups(this, e.pkg)) {
+            String ch = ThemePrefs.getOption(key, g.id);
+            if (ch.isEmpty()) continue;
+            // via la sigla davanti al nome della scelta ("1 - Con bordo", "C - Accento pieno")
+            String name = OptionGroupsDialog.CUSTOM.equals(ch) ? getString(R.string.opt_custom)
+                    : ch.replaceFirst("^([0-9]+|[A-Z]) - ", "").replace('_', ' ');
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(g.title).append(" - ").append(name);
+        }
+        if (sb.length() == 0 && e.vid == 0 && !ThemePrefs.getVariantIds(e.pkg).isEmpty()) return getString(R.string.options_default);
+        return sb.toString();
     }
 
     /** Crea una variante dell'app: un secondo overlay con le sue opzioni. */
