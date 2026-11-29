@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PrinterShare usa il tema di Android 4 (Holo): qui si cambiano la barra in alto, il menu a comparsa, le finestre e il
+     disegno dei pulsanti. AppTheme sostituisce quello dell'app, quindi riporta anche le sue due voci. -->
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Holo">
+        <item name="android:windowBackground">@*android:color/background_dark</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@*android:color/background_dark</item>
+        <item name="android:navigationBarColor">@*android:color/background_dark</item>
+        <item name="android:colorAccent">@*android:color/accent_material_dark</item>
+        <item name="android:actionBarStyle">@style/OxyPsActionBar</item>
+        <item name="android:popupMenuStyle">@style/OxyPsPopup</item>
+        <item name="android:listPopupWindowStyle">@style/OxyPsPopup</item>
+        <item name="android:alertDialogTheme">@style/OxyPsDialog</item>
+        <item name="android:dialogTheme">@style/OxyPsDialog</item>
+        <item name="android:buttonStyle">@style/OxyPsButton</item>
+    </style>
+    <style name="OxyPsActionBar" parent="@android:style/Widget.Holo.ActionBar">
+        <item name="android:background">@drawable/oxy_ps_actionbar</item>
+    </style>
+    <style name="OxyPsPopup" parent="@android:style/Widget.Holo.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/oxy_ps_popup</item>
+    </style>
+    <style name="OxyPsDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/oxy_ps_dialog</item>
+        <item name="android:colorBackground">@*android:color/background_dark</item>
+        <item name="android:colorAccent">@*android:color/accent_material_dark</item>
+        <item name="android:textColorPrimary">@android:color/white</item>
+    </style>
+    <style name="OxyPsButton" parent="@android:style/Widget.Holo.Button">
+        <item name="android:background">@drawable/oxy_ps_btn</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+    </style>
+</resources>
