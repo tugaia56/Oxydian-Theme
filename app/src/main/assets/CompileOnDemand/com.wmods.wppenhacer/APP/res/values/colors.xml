@@ -190,7 +190,7 @@
     <color name="m3_ref_palette_neutral0">@*android:color/background_dark</color>
     <color name="m3_ref_palette_neutral10">#ff1d1b20</color>
     <color name="m3_ref_palette_neutral100">#ffffffff</color>
-    <color name="m3_ref_palette_neutral12">#ff211f26</color>
+    <color name="m3_ref_palette_neutral12">@*android:color/background_dark</color>
     <color name="m3_ref_palette_neutral17">#ff2b2930</color>
     <color name="m3_ref_palette_neutral20">#ff322f35</color>
     <color name="m3_ref_palette_neutral22">@*android:color/background_dark</color>

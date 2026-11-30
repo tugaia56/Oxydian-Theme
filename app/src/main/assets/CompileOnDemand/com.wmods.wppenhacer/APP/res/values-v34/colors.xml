@@ -3,7 +3,7 @@
     <color name="m3_sys_color_dynamic_dark_on_error">@*android:color/background_dark</color>
     <color name="m3_sys_color_dynamic_dark_on_error_container">#000fff</color>
     <color name="m3_sys_color_dynamic_dark_on_primary">@*android:color/accent_material_dark</color>
-    <color name="m3_sys_color_dynamic_dark_on_primary_container">@*android:color/accent_material_dark</color>
+    <color name="m3_sys_color_dynamic_dark_on_primary_container">#ffffffff</color>
     <color name="m3_sys_color_dynamic_dark_on_secondary">#ffffff</color>
     <color name="m3_sys_color_dynamic_dark_on_secondary_container">#ffffff</color>
     <color name="m3_sys_color_dynamic_dark_on_surface">@*android:color/accent_material_dark</color>

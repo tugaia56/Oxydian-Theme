@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pulsante pieno (Esporta): accento invece del bianco di Material You -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="#1fffffff" />
+    <item android:color="@*android:color/accent_material_dark" />
+</selector>
