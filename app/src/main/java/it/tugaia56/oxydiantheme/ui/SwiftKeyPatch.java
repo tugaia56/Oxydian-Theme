@@ -38,7 +38,6 @@ final class SwiftKeyPatch {
     private static final String STROKE = "Base Key Stroke";
     private static final String[] OUR_COLORS = {STROKE, "Secondary Characters", "Number Pad Key", "Key Background"};
     private static final int GREY_SYMBOLS = 0xFF707073;
-    private static final int GREY_NUMBERS = 0xFFB9B9BD;
 
     private SwiftKeyPatch() {}
 
@@ -144,7 +143,6 @@ final class SwiftKeyPatch {
         JSONObject palette = theme.getJSONObject("palette");
         if (greyText) {
             palette.put("Secondary Characters", GREY_SYMBOLS);
-            palette.put("Number Pad Key", GREY_NUMBERS);
         }
         if (keys.isEmpty()) return;
         JSONArray layers = keyLayers(theme);
