@@ -1,0 +1,16 @@
+Aggiunto:
+- Nuove app: APKMirror (versione scura), APKUpdater (italiano), Curve, Gestione telefono, I miei file, MEGA, Payload Dumper (italiano)
+- SwiftKey, tema Personalizzato: bordo accento sui tasti e simboli piccoli grigi (premi Installa; se crei un tema nuovo, di nuovo Installa)
+- PrinterShare: stile dei pulsanti, immagini della Home, italiano
+- Opzioni nuove per MacroDroid, Call Recorder, Wunderground (sfondo del widget)
+- Sotto il nome di ogni app si vedono le opzioni scelte
+Aggiornato:
+- Tutte le app usano i colori del Theme per nome: cambiando accento o sfondo non vengono più ricostruite
+- Alexa, Dropbox, Firefox, Hi-Q MP3 Recorder, Instagram, MacroDroid, MicroG, SwitchAI, WaEnhancer, Sound Profile, TP-Link Tether, Fotocamera, Google Authenticator, Alarm Clock Xtreme
+- OxygenOS: card di Google Wallet nel colore del Theme
+- Installa ricostruisce da solo le app i cui file sono cambiati; un overlay incompleto non viene più installato
+- Menù della pagina Overlay più compatto
+Rimosso:
+- Opzione “Opacità al tocco”
+- Pulsante Chiudi delle recenti (ora è nel modulo Oxydian)
+- Colori di prova rimasti in alcune app
