@@ -1,0 +1,1 @@
+Scelta applicata al file del tema di SwiftKey (vedi SwiftKeyPatch.java).

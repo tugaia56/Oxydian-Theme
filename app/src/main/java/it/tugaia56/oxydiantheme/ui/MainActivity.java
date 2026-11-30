@@ -1987,6 +1987,8 @@ public class MainActivity extends AppCompatActivity {
         }
         if (usesGrad(pkg)) sb.append("|grad=").append(String.join(",", GradBorder.overlayValues()));
         if (usesPinKeys(pkg)) sb.append("|pk=v1");
+        if (SwiftKeyPatch.PKG.equals(pkg) && !ThemePrefs.getOption(key, SwiftKeyPatch.KEYS).isEmpty())
+            sb.append("|kbacc=").append(SystemColorsDialog.effAccent(ctx));
         return sb.toString();
     }
 
@@ -2207,6 +2209,7 @@ public class MainActivity extends AppCompatActivity {
     static List<String> optionPaths(Context ctx, String pkg, String key) {
         List<String> out = new ArrayList<>();
         for (OptGroup g : optionGroups(ctx, pkg)) {
+            if (SwiftKeyPatch.KEYS.equals(g.id) || SwiftKeyPatch.TEXT.equals(g.id)) continue;   // vedi SwiftKeyPatch
             String c = ThemePrefs.getOption(key, g.id);
             if (!c.isEmpty() && g.choices.contains(c)) out.add("CompileOnDemand/" + pkg + "/OPT/" + g.id + "/" + c);
         }
@@ -2626,6 +2629,11 @@ public class MainActivity extends AppCompatActivity {
                     busyUpdate(getString(R.string.busy_progress, step, targets.size(), e.name));
                     boolean active = before.contains(e.overlay());
                     final int ea = actFor.applyAsInt(e);
+                    // SwiftKey: il tema Personalizzato e' un file, si scrive (o si ripristina) qui, anche se l'overlay non cambia
+                    if (SwiftKeyPatch.PKG.equals(e.pkg)) {
+                        if (ea == ACT_ACTIVATE) SwiftKeyPatch.apply(this, e.key);
+                        else SwiftKeyPatch.restore(this);
+                    }
                     if (ea != ACT_ACTIVATE) {
                         if (active) toDisable.add(e.overlay());
                         if (ea == ACT_REMOVE) {
