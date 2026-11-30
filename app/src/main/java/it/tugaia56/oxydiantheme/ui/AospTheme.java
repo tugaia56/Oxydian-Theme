@@ -98,6 +98,8 @@ public final class AospTheme {
             m.put("system_surface_container_dark", b);
             m.put("system_surface_container_high_dark", card);
             m.put("system_surface_container_highest_dark", card);
+            // superficie "chiara" (card e pillole di Wallet): come button_material_light, non il grigio viola di Android
+            m.put("system_surface_bright_dark", mix(b, 0xFFFFFFFF, 0.095f));
         } else if (bg != null) {
             int b = 0xFF000000 | bg, w = 0xFFFFFFFF;
             // Sfondo "Trasparente": su Android puro la finestra di Impostazioni e' opaca; solo se il modulo Oxydian e' installato
