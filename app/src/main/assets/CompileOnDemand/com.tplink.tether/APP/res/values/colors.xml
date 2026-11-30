@@ -43,7 +43,8 @@
     <color name="_29FF9500">#29ff9500</color>
     <color name="_29FFFFFF">#29ffffff</color>
     <color name="_2BD8EC">#ff2bd8ec</color>
-    <color name="_2D5373">#ff2d5373</color>
+    <color name="_2D5373">#ffffffff</color>
+    <color name="_F4F9FC">@*android:color/background_dark</color>
     <color name="_303030">@*android:color/background_dark</color>
     <color name="_323232">#ff323232</color>
     <color name="_357CF8">#ff357cf8</color>
