@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound Profile 13.39: le card dei profili non attivi usano questa superficie di Material -->
+<resources>
+    <color name="m3_sys_color_dynamic_dark_surface_container_low">@*android:color/button_material_dark</color>
+    <!-- intestazione e barra di stato -->
+    <color name="m3_sys_color_dynamic_dark_surface_variant">@*android:color/background_dark</color>
+    <!-- interruttore acceso del menu laterale: pista accento, pallino bianco -->
+    <color name="m3_sys_color_dynamic_dark_secondary">@*android:color/accent_material_dark</color>
+    <color name="m3_sys_color_dynamic_dark_on_secondary">#ffffffff</color>
+</resources>

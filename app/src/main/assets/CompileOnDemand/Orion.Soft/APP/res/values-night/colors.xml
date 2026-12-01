@@ -8,5 +8,5 @@
     <color name="FondoDropDown">@*android:color/ripple_material_dark</color>
     <color name="FondoGris">@*android:color/button_material_dark</color>
     <color name="PerfilBloqueado">@*android:color/accent_material_dark</color>
-    <color name="PerfilNoSeleccionado">#ffc9c8ff</color>
+    <color name="PerfilNoSeleccionado">@*android:color/button_material_dark</color>
 </resources>
