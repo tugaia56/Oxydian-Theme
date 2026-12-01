@@ -8,11 +8,12 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import it.tugaia56.oxydiantheme.R;
+import com.google.android.material.materialswitch.MaterialSwitch;
+
 import it.tugaia56.oxydiantheme.utils.ThemePrefs;
 import it.tugaia56.oxydiantheme.utils.ThemeProps;
 
@@ -55,7 +56,8 @@ final class GradBorderDialog {
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(pad, pad / 2, pad, 0);
-        SwitchCompat sw = new SwitchCompat(ctx);
+        MaterialSwitch sw = new MaterialSwitch(ctx);
+        Tint.sw(sw);   // come gli altri interruttori del Theme
         sw.setText(R.string.gb_switch);
         sw.setTextColor(ctx.getColor(R.color.text));
         sw.setChecked(on[0]);
@@ -102,9 +104,12 @@ final class GradBorderDialog {
             g.setCornerRadius(10 * d);
             if (c[idx] != null) {
                 g.setColor(c[idx] | 0xFF000000);
+                // scritta scura sui colori chiari (sul bianco non si leggeva)
+                pick.setTextColor(android.graphics.Color.luminance(c[idx] | 0xFF000000) > 0.45f ? 0xFF000000 : 0xFFFFFFFF);
                 pick.setText(String.format("#%06X", c[idx] & 0xFFFFFF));
             } else {
                 g.setColor(0x00000000);
+                pick.setTextColor(0xFFFFFFFF);
                 g.setStroke((int) (1.5f * d), ThemePrefs.accentColor());
                 pick.setText(R.string.gb_none);
             }

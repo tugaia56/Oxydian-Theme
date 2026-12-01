@@ -1,6 +1,9 @@
 <resources>
     <style name="Theme.OxydianTheme" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
+        <!-- senza queste due Material usa il suo viola (cursore del testo, controlli non colorati dal codice) -->
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorControlActivated">@color/accent</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
