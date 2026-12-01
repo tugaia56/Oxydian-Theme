@@ -1987,6 +1987,8 @@ public class MainActivity extends AppCompatActivity {
         }
         if (usesGrad(pkg)) sb.append("|grad=").append(String.join(",", GradBorder.overlayValues()));
         if (usesPinKeys(pkg)) sb.append("|pk=v1");
+        if (SoundProfileColors.PKG.equals(pkg) && SoundProfileColors.followsColours())
+            sb.append("|tint=").append(ThemePrefs.accentColor()).append(',').append(SystemColorsDialog.effBg(ctx));
         if (SwiftKeyPatch.PKG.equals(pkg) && !ThemePrefs.getOption(key, SwiftKeyPatch.KEYS).isEmpty())
             sb.append("|kbacc=").append(SystemColorsDialog.effAccent(ctx));
         return sb.toString();
@@ -2143,6 +2145,8 @@ public class MainActivity extends AppCompatActivity {
 
     /** Opzioni delle app con colore a scelta libera: pacchetto, gruppo (cartella OPT), colore dell'app da cambiare. */
     private static final String[][] APP_CUSTOM = {
+            {"Orion.Soft", "cards", ""},    // i colori li scrive SoundProfileColors (values-v34)
+            {"Orion.Soft", "header", ""},
             {"com.wunderground.android.weather", "widget", "background_light"},   // sfondo del widget (di serie trasparente)
     };
 
@@ -2154,7 +2158,7 @@ public class MainActivity extends AppCompatActivity {
     private static String appCustomValues(String pkg) {
         StringBuilder sb = new StringBuilder();
         for (String[] c : APP_CUSTOM) {
-            if (!c[0].equals(pkg) || !OptionGroupsDialog.CUSTOM.equals(ThemePrefs.getOption(pkg, c[1]))) continue;
+            if (!c[0].equals(pkg) || c[2].isEmpty() || !OptionGroupsDialog.CUSTOM.equals(ThemePrefs.getOption(pkg, c[1]))) continue;
             sb.append("    <color name=\"").append(c[2]).append("\">")
                     .append(hex8(ThemePrefs.getCustomColor(pkg + "_" + c[1]))).append("</color>\n");   // con la trasparenza scelta
         }
@@ -2387,7 +2391,11 @@ public class MainActivity extends AppCompatActivity {
                 rb.setButtonTintList(android.content.res.ColorStateList.valueOf(ThemePrefs.accentColor()));
                 final String choice = c;
                 rb.setOnClickListener(v -> {
-                    if (OptionGroupsDialog.CUSTOM.equals(choice)) {
+                    if (OptionGroupsDialog.CUSTOM.equals(choice) && SoundProfileColors.PKG.equals(e.pkg)) {
+                        // colori pieni, con le sfumature scure dello sfondo in testa
+                        ColorPickDialog.showDark(this, ThemePrefs.getCustomColor(e.key + "_" + g.id), R.string.opt_custom,
+                                color -> ThemePrefs.setCustomColor(e.key + "_" + g.id, color));
+                    } else if (OptionGroupsDialog.CUSTOM.equals(choice)) {
                         ColorPickDialog.show(this, ThemePrefs.getCustomColor(e.key + "_" + g.id), R.string.opt_custom, true,
                                 color -> ThemePrefs.setCustomColor(e.key + "_" + g.id, color));
                     }

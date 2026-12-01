@@ -208,6 +208,9 @@ public final class ThemeCompiler {
 
         // anche i file delle opzioni (es. pacchetto icone) hanno l'accento predefinito scritto fisso
         if (optionAssetPaths != null && !optionAssetPaths.isEmpty()) substituteAccent(source, !perApp);
+        if (it.tugaia56.oxydiantheme.ui.SoundProfileColors.PKG.equals(targetPackage)) {
+            it.tugaia56.oxydiantheme.ui.SoundProfileColors.write(source);
+        }
 
         if ("com.android.systemui".equals(targetPackage) && assetDir.startsWith("WIFI_")) {
             // Android puro (verificato su crDroid, Android 17): SystemUI ha 4 livelli ic_wifi_0..3 (e ic_wifi_N_error) invece dei

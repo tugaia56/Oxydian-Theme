@@ -48,6 +48,24 @@ final class ColorPickDialog {
 
     /** withAlpha: in piu' un cursore "Opacita'" (0-100%), il colore restituito ha quella trasparenza. */
     static void show(Context ctx, int initial, int titleRes, boolean withAlpha, Listener listener) {
+        show(ctx, initial, titleRes, withAlpha, PALETTE, listener);
+    }
+
+    /** Solo le sfumature scure dello sfondo piu' un grigio: le stesse dei selettori dello sfondo nel modulo. */
+    static void showDark(Context ctx, int initial, int titleRes, Listener listener) {
+        int base = ctx.getColor(android.R.color.background_dark);
+        int[][] steps = {{0, 0, 0}, {7, 6, 6}, {9, 8, 9}, {13, 12, 13}, {17, 17, 17},
+                {21, 21, 22}, {26, 25, 27}, {30, 30, 31}, {35, 34, 36}};
+        int[] palette = new int[steps.length + 1];
+        for (int i = 0; i < steps.length; i++) {
+            palette[i] = Color.rgb(Math.min(255, Color.red(base) + steps[i][0]),
+                    Math.min(255, Color.green(base) + steps[i][1]), Math.min(255, Color.blue(base) + steps[i][2]));
+        }
+        palette[steps.length] = 0xFF9CA1AD;   // grigio medio
+        show(ctx, initial, titleRes, false, palette, listener);
+    }
+
+    private static void show(Context ctx, int initial, int titleRes, boolean withAlpha, int[] colors, Listener listener) {
         float d = ctx.getResources().getDisplayMetrics().density;
         int pad = (int) (16 * d);
         LinearLayout box = new LinearLayout(ctx);
@@ -56,9 +74,9 @@ final class ColorPickDialog {
         final int[] chosen = {initial | 0xFF000000};
         final EditText hex = new EditText(ctx);
         GridLayout grid = new GridLayout(ctx);
-        grid.setColumnCount(6);
+        grid.setColumnCount(5);   // sei non ci stanno: l ultimo veniva tagliato
         int cell = (int) (44 * d), m = (int) (4 * d);
-        for (int c : PALETTE) {
+        for (int c : colors) {
             View v = new View(ctx);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = cell;
@@ -69,7 +87,7 @@ final class ColorPickDialog {
             v.setOnClickListener(x -> {
                 chosen[0] = c;
                 hex.setText(String.format("%06X", c & 0xFFFFFF));
-                for (int i = 0; i < grid.getChildCount(); i++) grid.getChildAt(i).setBackground(circle(PALETTE[i], PALETTE[i] == c));
+                for (int i = 0; i < grid.getChildCount(); i++) grid.getChildAt(i).setBackground(circle(colors[i], colors[i] == c));
             });
             grid.addView(v);
         }
