@@ -995,9 +995,19 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateNotifRadiusCard() {
         if (mSubNotifRadius == null) return;
-        mSubNotifRadius.setText(getString(R.string.cr_notif) + ": " + cornerSummary(mModuleNotifStyleOn, SYSTEMUI_PKG, "notifradius")
-                + "\n" + getString(R.string.cr_toast) + ": " + cornerSummary(mModuleToastStyleOn, SYSTEMUI_PKG, "toastradius")
-                + "\n" + getString(R.string.cr_dialog) + ": " + cornerSummary(mModuleDialogStyleOn, SystemColorsDialog.PKG, "dialogradius"));
+        String[][] lines = {
+                {getString(R.string.cr_notif), cornerSummary(mModuleNotifStyleOn, SYSTEMUI_PKG, "notifradius")},
+                {getString(R.string.cr_toast), cornerSummary(mModuleToastStyleOn, SYSTEMUI_PKG, "toastradius")},
+                {getString(R.string.cr_dialog), cornerSummary(mModuleDialogStyleOn, SystemColorsDialog.PKG, "dialogradius")}};
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        for (String[] l : lines) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(l[0]).append(": ");
+            int start = sb.length();
+            sb.append(l[1]);
+            sb.setSpan(new android.text.style.ForegroundColorSpan(ThemePrefs.accentColor()), start, sb.length(), 0);
+        }
+        mSubNotifRadius.setText(sb);
     }
 
     /** Elenco con le tre scelte; una voce spenta (stile del modulo attivo) mostra solo un avviso. */
@@ -1561,6 +1571,22 @@ public class MainActivity extends AppCompatActivity {
         setDot(mSubActivity, hideOn ? ThemePrefs.accentColor() : 0xFF555A66);
         String ic = ThemePrefs.getStyle("ICON1");
         mSubSettings.setText(ic.isEmpty() ? def : prettyPack(ic));
+        // pagina Mods: il nome scelto sotto il titolo nel colore dell'accento (come "Icone attività di rete")
+        int accent = ThemePrefs.accentColor();
+        for (TextView sub : new TextView[]{mSubWifi, mSubSignal, mSubSCards, mSubPowerMenu, mSubNotifStyle, mSubVolume, mSubToastStyle,
+                mSubGradBorder, mSubDialogStyle, mSubRoundness, mSubNav, mSubProgress, mSubPin, mSubSettings}) {
+            if (sub != null) sub.setTextColor(accent);
+        }
+        if (mSubTasker != null) mSubTasker.setTextColor(ThemePrefs.isTaskerEnabled() ? accent : getColor(R.color.text_dim));
+        if (mSubVariant != null) accentFirstLine(mSubVariant, accent);   // sotto c'e' la spiegazione, resta grigia
+    }
+
+    private void accentFirstLine(TextView sub, int accent) {
+        String text = sub.getText().toString();
+        int end = text.indexOf('\n');
+        android.text.SpannableString s = new android.text.SpannableString(text);
+        s.setSpan(new android.text.style.ForegroundColorSpan(accent), 0, end < 0 ? text.length() : end, 0);
+        sub.setText(s);
     }
 
     @Override
