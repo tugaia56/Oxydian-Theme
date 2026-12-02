@@ -90,6 +90,10 @@ public final class ThemePrefs {
     public static void setIconSize(int dp) { sp().edit().putInt("icon_size_dp", dp).commit(); }
 
     /** Colore scelto per l'icona Wi-Fi ("wifi") o del segnale mobile ("mobile"): nome, "" = predefinito. */
+    public static boolean getFlag(String key) { return sp().getBoolean(key, false); }
+
+    public static void setFlag(String key, boolean on) { sp().edit().putBoolean(key, on).commit(); }
+
     public static String getIconColor(String kind) { return sp().getString("icon_color_" + kind, ""); }
 
     public static void setIconColor(String kind, String name) { sp().edit().putString("icon_color_" + kind, name == null ? "" : name).commit(); }

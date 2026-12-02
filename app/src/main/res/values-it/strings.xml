@@ -330,4 +330,8 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="card_roundness">Tondezza angoli</string>
     <string name="card_volumestyle">Stile del volume</string>
     <string name="pick_opacity">Opacità: %1$d%%</string>
+    <string name="pin_fx_title">Effetti dei tasti</string>
+    <string name="pin_fx_none">Nessuna animazione</string>
+    <string name="pin_fx_grow">Al tocco si ingrandisce</string>
+    <string name="pin_fx_shrink">Al tocco si rimpicciolisce</string>
 </resources>

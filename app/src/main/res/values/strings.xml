@@ -331,4 +331,8 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="card_roundness">Corner roundness</string>
     <string name="card_volumestyle">Volume panel style</string>
     <string name="pick_opacity">Opacity: %1$d%%</string>
+    <string name="pin_fx_title">Key effects</string>
+    <string name="pin_fx_none">No touch animation</string>
+    <string name="pin_fx_grow">Touch: the key grows</string>
+    <string name="pin_fx_shrink">Touch: the key shrinks</string>
 </resources>

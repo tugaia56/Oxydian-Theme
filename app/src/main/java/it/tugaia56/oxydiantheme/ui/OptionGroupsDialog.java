@@ -218,6 +218,9 @@ final class OptionGroupsDialog {
             }
             box.addView(rg);
         }
+        // Tastierino PIN: in fondo gli effetti dei tasti (li applica il modulo Oxydian)
+        final Runnable effects = java.util.Arrays.asList(groups).toString().contains("pin") && PinEffects.available(ctx)
+                ? PinEffects.addTo(ctx, box, pad) : null;
         ScrollView sv = new ScrollView(ctx);
         sv.addView(box);
         Dialogs.show(ctx, new MaterialAlertDialogBuilder(ctx)
@@ -229,6 +232,9 @@ final class OptionGroupsDialog {
                         ThemePrefs.setCustomColor(pkg + "_" + g, initialColor.get(g));
                     }
                 })
-                .setPositiveButton(android.R.string.ok, (dlg, w) -> listener.onSaved()));
+                .setPositiveButton(android.R.string.ok, (dlg, w) -> {
+                    if (effects != null) effects.run();
+                    listener.onSaved();
+                }));
     }
 }

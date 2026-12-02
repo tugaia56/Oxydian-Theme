@@ -394,6 +394,7 @@ public class MainActivity extends AppCompatActivity {
         buildInfoPage();
         SystemColorsDialog.republish(this);
         IconColorDialog.republish();
+        PinEffects.republish();
         NotifStyle.republish();
 
         loadApps();

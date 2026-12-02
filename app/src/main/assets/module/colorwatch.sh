@@ -23,8 +23,9 @@ sys_in_front() {
 
 # colori del Theme in cima (OxygenOS): solo DS_SYS e gli oxyfix
 repair_oos() {
-  # gli oxyfix hanno bersagli diversi (android e SystemUI): si prendono tutti
-  L="OxydianThemeComponentDS_SYS.overlay $(cmd overlay list --user 0 2>/dev/null | grep -o 'com.android.shell:oxyfix[0-9]*' | tr '\n' ' ')"
+  # gli oxyfix hanno bersagli diversi (android e SystemUI): si prendono tutti quelli accesi (quelli spenti sono colori
+  # non piu' scelti: riaccenderli li farebbe tornare)
+  L="OxydianThemeComponentDS_SYS.overlay $(cmd overlay list --user 0 2>/dev/null | grep '^\[x\]' | grep -o 'com.android.shell:oxyfix[0-9]*' | tr '\n' ' ')"
   for o in $L; do cmd overlay disable --user 0 "$o" >/dev/null 2>&1; done
   for o in $L; do cmd overlay enable --user 0 "$o" >/dev/null 2>&1; done
 }

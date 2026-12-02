@@ -210,7 +210,7 @@ public final class AospTheme {
         }
         // quelli in piu' si spengono con un solo giro sull'elenco reale (solo quelli che esistono), non con 30+ comandi alla cieca
         final int used = i;
-        final String extra = "for n in $(cmd overlay list 2>/dev/null | grep \"^.x. com.android.shell:oxyfix\" | sed \"s/.*oxyfix//\"); do "
+        final String extra = "for n in $(cmd overlay list 2>/dev/null | grep \"^\\[x\\] com.android.shell:oxyfix\" | sed \"s/.*oxyfix//\"); do "
                 + "[ \"$n\" -ge " + used + " ] && cmd overlay disable --user 0 com.android.shell:oxyfix$n; done";
         cmds.add(extra);
         run.add(extra);
@@ -271,7 +271,7 @@ public final class AospTheme {
 
     /** Quanti overlay oxyfix sono accesi adesso (-1 se non si riesce a leggere). */
     private static int enabledFix() {
-        try { return Integer.parseInt(firstLine("cmd overlay list 2>/dev/null | grep -c \"^.x. .*:oxyfix\"")); }
+        try { return Integer.parseInt(firstLine("cmd overlay list 2>/dev/null | grep -c \"^\\[x\\] .*:oxyfix\"")); }
         catch (NumberFormatException e) { return -1; }
     }
 
