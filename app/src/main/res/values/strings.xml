@@ -110,6 +110,7 @@
     <string name="restart_ui_toast">Restarting the system UI</string>
     <string name="color_wifi_title">Wi-Fi icon color</string>
     <string name="color_mobile_title">Signal icon color</string>
+    <string name="opt_accent">Accent</string>
     <string name="opt_custom">Custom</string>
     <string name="tab_themes">Overlays</string>
     <string name="tab_colors">Colors</string>

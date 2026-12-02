@@ -41,6 +41,9 @@ final class IconColorDialog {
     private IconColorDialog() {}
 
     private static int colorOf(String name) {
+        if (name.startsWith("#")) {
+            try { return Color.parseColor(name); } catch (IllegalArgumentException e) { return 0xFFFFFFFF; }
+        }
         for (Object[] c : COLORS) {
             if (c[0].equals(name)) {
                 int v = (Integer) c[1];
@@ -58,8 +61,66 @@ final class IconColorDialog {
 
     static String summary(Context ctx, String kind) {
         String n = ThemePrefs.getIconColor(kind);
-        if (n.isEmpty() && ("clock".equals(kind) || "batpct".equals(kind))) return ctx.getString(R.string.clock_same_as_icons);
+        if (simple(kind)) {
+            // le tre card: Predefinito / Accento / Personalizzato (un vecchio colore a nome conta come personalizzato)
+            if (n.isEmpty()) return ctx.getString(R.string.options_default);
+            return ctx.getString("Accento".equals(n) ? R.string.opt_accent : R.string.opt_custom);
+        }
+        if (n.startsWith("#")) return ctx.getString(R.string.opt_custom);
         return n.isEmpty() ? ctx.getString(R.string.options_default) : n;
+    }
+
+    private static boolean simple(String kind) {
+        return "all".equals(kind) || "clock".equals(kind) || "batpct".equals(kind);
+    }
+
+    /** Predefinito, Accento, Personalizzato: come le scelte del Tastierino PIN. */
+    private static void showSimple(Context ctx, String kind, int titleRes, Listener listener) {
+        final String saved = ThemePrefs.getIconColor(kind);
+        final String[] sel = {saved};
+        int pad = (int) (20 * ctx.getResources().getDisplayMetrics().density);
+        android.widget.RadioGroup group = new android.widget.RadioGroup(ctx);
+        group.setPadding(pad, pad / 2, pad, 0);
+        int[] labels = {R.string.options_default, R.string.opt_accent, R.string.opt_custom};
+        int checked = saved.isEmpty() ? 0 : "Accento".equals(saved) ? 1 : 2;
+        Runnable colours = () -> {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                android.widget.RadioButton o = (android.widget.RadioButton) group.getChildAt(i);
+                o.setTextColor(o.isChecked() ? ThemePrefs.accentColor() : ctx.getColor(R.color.text));
+            }
+        };
+        for (int i = 0; i < labels.length; i++) {
+            android.widget.RadioButton rb = new android.widget.RadioButton(ctx);
+            CharSequence label = ctx.getString(labels[i]);
+            if (i == 0 && !"all".equals(kind)) label = label + " (" + ctx.getString(R.string.clock_same_as_icons).toLowerCase() + ")";
+            rb.setText(label);
+            rb.setId(View.generateViewId());
+            rb.setButtonTintList(ColorStateList.valueOf(ThemePrefs.accentColor()));
+            final int choice = i;
+            rb.setOnClickListener(v -> {
+                if (choice == 0) sel[0] = "";
+                else if (choice == 1) sel[0] = "Accento";
+                else {
+                    int start = sel[0].isEmpty() || "Accento".equals(sel[0]) ? 0xFFFFFFFF : colorOf(sel[0]);
+                    sel[0] = String.format("#%06X", start & 0xFFFFFF);
+                    ColorPickDialog.show(ctx, start, R.string.opt_custom, false,
+                            color -> sel[0] = String.format("#%06X", color & 0xFFFFFF));
+                }
+                colours.run();
+            });
+            group.addView(rb);
+        }
+        ((android.widget.RadioButton) group.getChildAt(checked)).setChecked(true);
+        colours.run();
+        Dialogs.show(ctx, new MaterialAlertDialogBuilder(ctx)
+                .setTitle(titleRes)
+                .setView(group)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dlg, w) -> {
+                    ThemePrefs.setIconColor(kind, sel[0]);
+                    republish();
+                    listener.onSaved();
+                }));
     }
 
     /** Pubblica la scelta attuale come proprieta' di sistema (all'avvio dell'app e dopo ogni cambio). */
@@ -85,6 +146,10 @@ final class IconColorDialog {
     }
 
     static void show(Context ctx, String kind, int titleRes, Listener listener) {
+        if (simple(kind)) {
+            showSimple(ctx, kind, titleRes, listener);
+            return;
+        }
         float d = ctx.getResources().getDisplayMetrics().density;
         int pad = (int) (16 * d);
         LinearLayout box = new LinearLayout(ctx);
@@ -113,7 +178,7 @@ final class IconColorDialog {
             for (int i = 0; i < count; i++) {
                 grid.getChildAt(i).setBackground(circle(fills[i], names[i].equals(sel[0]), ThemePrefs.accentColor()));
             }
-            name.setText(sel[0].isEmpty() ? summary0(ctx, kind) : sel[0]);
+            name.setText(sel[0].isEmpty() ? summary0(ctx, kind) : sel[0].startsWith("#") ? ctx.getString(R.string.opt_custom) : sel[0]);
         };
         for (int i = 0; i < count; i++) {
             View v = new View(ctx);
