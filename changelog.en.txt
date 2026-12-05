@@ -1,0 +1,12 @@
+Added:
+- PIN keypad: choose the key touch animation (it needs the Oxydian module 1.1.16)
+- Sound Profile: choices for cards, side menu and header, with a free colour picker
+Changed:
+- Status bar icons, clock and battery percentage: three choices (Default, Accent, Custom)
+- Sound Profile 13.39 follows the Theme
+- Mods page: the chosen style is shown under each card title
+- Gradient border window: switch and colour code follow the theme
+- Google One: grey buttons instead of orange
+- Old status bar colours no longer come back after a restart
+Removed:
+- OTA Pulse: now themed by the Oxydian module (install module 1.1.16)
