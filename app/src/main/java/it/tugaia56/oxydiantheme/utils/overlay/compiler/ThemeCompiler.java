@@ -245,6 +245,14 @@ public final class ThemeCompiler {
                     + "grep -q 'xmlns:android' \"$f\" || sed -i -z -E 's#<vector([[:space:]])#<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"\\1#' \"$f\"; done").exec();
         }
 
+        if ("com.android.systemui".equals(targetPackage) && (assetDir.startsWith("SIG_") || assetDir.startsWith("WIFI_"))) {
+            // ColorOS 17: SystemUI usa copie delle icone segnale/Wi-Fi con "_os17" in fondo al nome (es. stat_signal_wifi_signal_2_os17):
+            // si copiano le icone dello stile anche su quei nomi. Su OxygenOS 16 quei nomi non esistono e l'overlay li ignora.
+            Shell.cmd("d=\"" + source + "/res/drawable\"; for f in \"$d\"/stat_signal_*.xml; do "
+                    + "[ -f \"$f\" ] || continue; case \"$f\" in *_os17.xml) continue;; esac; "
+                    + "cp -f \"$f\" \"${f%.xml}_os17.xml\"; done").exec();
+        }
+
         if ("com.android.settings".equals(targetPackage) && assetDir.startsWith("ICP_")) {
             // Android puro (Android 17): la pagina principale di Impostazioni usa icone con altri nomi (ic_homepage_*) rispetto a quelle
             // di OxygenOS del pack: si copiano le icone del pack sui nomi di Android. I nomi di OxygenOS restano (dove non esistono si ignorano).
