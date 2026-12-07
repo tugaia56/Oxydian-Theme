@@ -1378,8 +1378,8 @@ public class MainActivity extends AppCompatActivity {
             case "pui_v2": return "PUI v2";
             case "pui_v3": return "PUI v3";
             case "hos": return "HOS";
-            case "oos": return "OOS";
-            case "oos_stock": return "OOS Stock";
+            case "oos": return "ColorOS / OOS";
+            case "oos_stock": return "ColorOS / OOS Stock";
             default: return pretty(n);
         }
     }
