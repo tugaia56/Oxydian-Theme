@@ -266,6 +266,12 @@ public final class ThemeCompiler {
             Shell.cmd("find \"" + source + "/res/drawable\" -type f -name '*.xml' -exec sed -i -E '" + expr + "' {} +").exec();
         }
 
+        if ("com.android.settings".equals(targetPackage) && assetDir.startsWith("ICP_")) {
+            // ColorOS 17: molte icone di Impostazioni hanno anche una versione notte (drawable-night), che vince su quella
+            // del pack se il pack ha solo drawable: si copiano le icone (gia' ridimensionate) anche in drawable-night
+            Shell.cmd("d=\"" + source + "/res/drawable\"; mkdir -p \"$d-night\" && cp -f \"$d\"/* \"$d-night/\"").exec();
+        }
+
         if ("com.android.systemui".equals(targetPackage) && iconSizeDp > 0 && iconSizeDp != 15
                 && (assetDir.startsWith("WIFI_") || assetDir.startsWith("SIG_"))) {
             // Android puro (Android 17): le icone Wi-Fi e segnale hanno una misura fissa decisa da SystemUI (in sp, 15 / 12), non dal
