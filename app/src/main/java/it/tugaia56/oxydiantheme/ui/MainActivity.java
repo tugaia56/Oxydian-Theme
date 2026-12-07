@@ -678,8 +678,6 @@ public class MainActivity extends AppCompatActivity {
             rb.setId(View.generateViewId());
             rb.setChecked(i == sel[0]);
             rb.setButtonTintList(android.content.res.ColorStateList.valueOf(ThemePrefs.accentColor()));
-            // OxygenOS 17 non e' ancora uscito: si vede ma non si puo' scegliere
-            if (SystemVariant.OOS17.equals(values[i])) { rb.setEnabled(false); rb.setAlpha(0.5f); }
             final int idx = i;
             rb.setOnClickListener(v -> sel[0] = idx);
             rg.addView(rb);

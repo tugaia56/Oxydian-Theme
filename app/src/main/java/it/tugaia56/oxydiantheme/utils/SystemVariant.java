@@ -13,7 +13,7 @@ import it.tugaia56.oxydiantheme.R;
 public final class SystemVariant {
     /** Valori salvati: "" = automatico, oppure uno di questi. */
     public static final String OOS16 = "oos16", OOS15 = "oos15", A16 = "a16", A15 = "a15";
-    /** Android 17 (stesse risorse di SystemUI di Android 16) e OxygenOS 17 (non ancora uscito: si vede ma non si sceglie). */
+    /** Android 17 (stesse risorse di SystemUI di Android 16) e ColorOS 17 (OnePlus su Android 17: per ora stesse risorse di OxygenOS 16). */
     public static final String A17 = "a17", OOS17 = "oos17";
 
     private static String sAuto;
@@ -26,7 +26,7 @@ public final class SystemVariant {
     public static String label(Context ctx, String value) {
         if (value == null || value.isEmpty()) return ctx.getString(R.string.variant_auto);
         switch (value) {
-            case OOS17: return "OxygenOS 17 (" + ctx.getString(R.string.variant_soon) + ")";
+            case OOS17: return "ColorOS 17";
             case OOS16: return "OxygenOS 16";
             case OOS15: return "OxygenOS 15";
             case A17: return "Android 17";
@@ -53,7 +53,7 @@ public final class SystemVariant {
         } catch (Throwable ignored) {}
         // Solo la proprieta' di sistema decide: la presenza di app OnePlus installate a mano (per esempio
         // Giochi) NON vuol dire che il sistema sia OxygenOS (es. crDroid sul OnePlus 7T Pro).
-        if (sdk >= 37) sAuto = oplus ? OOS16 : A17;
+        if (sdk >= 37) sAuto = oplus ? OOS17 : A17;
         else if (sdk >= 36) sAuto = oplus ? OOS16 : A16;
         else sAuto = oplus ? OOS15 : A15;
         return sAuto;
