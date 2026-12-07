@@ -32,8 +32,8 @@ android {
         applicationId  = "it.tugaia56.oxydian.theme"
         minSdk         = 31
         targetSdk      = 34
-        versionCode    = 14
-        versionName    = "1.1.11"
+        versionCode    = 15
+        versionName    = "1.1.12"
         buildConfigField("int", "MIN_SDK_VERSION", "$minSdk")
         buildConfigField("String", "ASSET_HASHES", "\"$assetHashes\"")
     }
