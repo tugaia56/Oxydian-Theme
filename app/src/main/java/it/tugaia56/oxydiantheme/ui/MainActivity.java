@@ -1781,7 +1781,14 @@ public class MainActivity extends AppCompatActivity {
                 if (sub == null || !Arrays.asList(sub).contains("APP")) continue;
                 // su Android puro (verificato su crDroid, A17) il sistema li rifiuta ("non valido"): IntentResolver non ha le
                 // risorse dichiarate modificabili, Telecom ha spostato le sue in un altro pacchetto
-                if (SystemVariant.isPure() && PURE_UNSUPPORTED.contains(pkg)) continue;
+                // ColorOS 17 (Android 17) uguale: le due righe spariscono e un overlay rimasto da prima si toglie
+                if ((SystemVariant.isPure() || SystemVariant.isCos17()) && PURE_UNSUPPORTED.contains(pkg)) {
+                    if (SystemVariant.isCos17() && ThemePrefs.isAppEnabled(pkg)) {
+                        ThemePrefs.setAppEnabled(pkg, false);
+                        ThemeCompiler.removeNamedApks(java.util.Collections.singletonList(ThemeCompiler.overlayName(pkg)));
+                    }
+                    continue;
+                }
                 // traduzione delle Impostazioni di RisingOS: solo su RisingOS (altrove le sue scritte non esistono)
                 if ("com.android.settings".equals(pkg) && !SystemVariant.isRising()) continue;
                 // traduzione di SystemUI: solo su RisingOS e senza riga propria (si fa insieme a quella delle Impostazioni)
