@@ -1135,7 +1135,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             any = !ThemePrefs.getOption(pkg, "notifradius").isEmpty() || !ThemePrefs.getOption(pkg, "toastradius").isEmpty() || !ThemePrefs.getOption(pkg, "pinnum").isEmpty() || !ThemePrefs.getOption(pkg, "pinbg").isEmpty()
                     || !ThemePrefs.getOption(pkg, "pindots").isEmpty()
-                    || !ThemePrefs.getOption(pkg, "icons").isEmpty() || !ThemePrefs.getIconColor("nav").isEmpty() || usesPinKeys(pkg) || !ThemePrefs.getOption(pkg, "pinkeybg").isEmpty() || !ThemePrefs.getOption(pkg, "pinkeyaction").isEmpty() || !ThemePrefs.getOption(pkg, "roundness").isEmpty() || !ThemePrefs.getOption(pkg, "volumestyle").isEmpty();
+                    || !ThemePrefs.getOption(pkg, "icons").isEmpty() || !ThemePrefs.getIconColor("nav").isEmpty() || usesPinKeys(pkg) || !ThemePrefs.getOption(pkg, "pinkeybg").isEmpty() || !ThemePrefs.getOption(pkg, "pinkeyborder").isEmpty() || !ThemePrefs.getOption(pkg, "pinkeyaction").isEmpty() || !ThemePrefs.getOption(pkg, "roundness").isEmpty() || !ThemePrefs.getOption(pkg, "volumestyle").isEmpty();
             if (any) ThemePrefs.setDarkShadowEnabled(pkg, true);
         }
         for (AppEntry e : mApps) if (e.ds && e.pkg.equals(pkg)) e.enabled = ThemePrefs.isDarkShadowEnabled(pkg);
@@ -1305,6 +1305,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** Gruppi del tastierino PIN: OxygenOS (tastierino OnePlus) o Android puro (tastierino di sistema). */
     private static String[] pinGroups() {
+        if (SystemVariant.isCos17()) return new String[]{"pinkeybg", "pinkeyborder", "pindots", "pinnum"};
         return SystemVariant.isPure() ? new String[]{"pinkeybg", "pinkeyaction", "pinkeyborder"} : new String[]{"pinbg", "pindots", "pinnum"};
     }
 
@@ -1970,7 +1971,10 @@ public class MainActivity extends AppCompatActivity {
                 if (("pmbg".equals(g) || "pmborder".equals(g) || "pmbtnborder".equals(g)) && SystemVariant.isOos()) continue;
                 // tastierino PIN: OxygenOS ha le sue scelte (pinbg, pindots, pinnum), Android puro quelle dei tasti di sistema (pinkey*)
                 if (("pinbg".equals(g) || "pindots".equals(g) || "pinnum".equals(g)) && SystemVariant.isPure()) continue;
-                if (g.startsWith("pinkey") && SystemVariant.isOos()) continue;
+                // ColorOS 17: sfondo e bordo dei tasti separati (li mette sui tasti il modulo Oxydian) al posto di "pinbg"
+                boolean cos17Key = SystemVariant.isCos17() && ("pinkeybg".equals(g) || "pinkeyborder".equals(g));
+                if (g.startsWith("pinkey") && SystemVariant.isOos() && !cos17Key) continue;
+                if ("pinbg".equals(g) && SystemVariant.isCos17()) continue;
                 // stili di notifiche, toast e dialog: solo Android puro (su OxygenOS li fa il modulo)
                 if (("notifstyle".equals(g) || "toaststyle".equals(g) || "dialogstyle".equals(g) || "roundness".equals(g) || "volumestyle".equals(g) || "volumetrack".equals(g)) && SystemVariant.isOos()) continue;
                 if (("roundness".equals(g) || "volumestyle".equals(g) || "volumetrack".equals(g)) && SystemVariant.isRising()) continue;
@@ -2036,7 +2040,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Bordo dei tasti del tastierino PIN di sistema (colore e forma dei tasti li anima il codice di SystemUI: restano quelli di sistema). */
-    static String pinKeyValues(String pkg) {
+    static String pinKeyValues(Context ctx, String pkg) {
+        if (SYSTEMUI_PKG.equals(pkg) && SystemVariant.isCos17()) return cos17PinKeyValues(ctx, pkg);
         if (!SYSTEMUI_PKG.equals(pkg) || !SystemVariant.isPure()) return "";
         StringBuilder out = new StringBuilder();
         // tasti Indietro e Invio: colore di sfondo proprio di SystemUI (di serie semitrasparente)
@@ -2052,10 +2057,41 @@ public class MainActivity extends AppCompatActivity {
         if (!usesPinKeys(pkg)) return out.toString();
         String bdSel = ThemePrefs.getOption(pkg, "pinkeyborder");
         String stroke = "Accento_spesso".equals(bdSel) ? "3dp" : "1.5dp";
+        String border = OptionGroupsDialog.CUSTOM.equals(bdSel)
+                ? hex8(0xFF000000 | (ThemePrefs.getCustomColor(pkg + "_pinkeyborder") & 0xFFFFFF)) : "@*android:color/accent_material_dark";
         return out + "    <color name=\"oxy_pinkey_bg\">@*android:color/system_surface_effect_1_dark</color>\n"
-                + "    <color name=\"oxy_pinkey_border\">@*android:color/accent_material_dark</color>\n"
+                + "    <color name=\"oxy_pinkey_border\">" + border + "</color>\n"
                 + "    <dimen name=\"oxy_pinkey_stroke\">" + stroke + "</dimen>\n"
                 + "    <dimen name=\"oxy_pinkey_radius\">10dp</dimen>\n";
+    }
+
+    /**
+     * ColorOS 17: il tastierino nuovo non legge piu' i colori coui_numeric_keyboard_*; il modulo Oxydian (PinKeyColorMod)
+     * legge queste due risorse e le mette sui tasti: riempimento = inner_gradient_color_1 (pieno), bordo = border_color.
+     * Colori scritti per esteso (non @android:color/...): dopo un riavvio della UI i colori di sistema del Theme arrivano
+     * qualche secondo dopo, quando i tasti sono gia' stati creati, e i tasti restavano col colore provvisorio di Monet.
+     */
+    static String cos17PinKeyValues(Context ctx, String pkg) {
+        Integer acc = SystemColorsDialog.effAccent(ctx), bgc = SystemColorsDialog.effBg(ctx);
+        String accV = acc != null ? hex8(0xFF000000 | acc) : "@*android:color/accent_material_dark";
+        StringBuilder out = new StringBuilder();
+        String bg = ThemePrefs.getOption(pkg, "pinkeybg");
+        if (!bg.isEmpty()) {
+            String v;
+            if (OptionGroupsDialog.CUSTOM.equals(bg)) v = hex8(0xFF000000 | (ThemePrefs.getCustomColor(pkg + "_pinkeybg") & 0xFFFFFF));
+            else if ("Nero".equals(bg)) v = "#FF000000";
+            else if ("Accento".equals(bg)) v = accV;
+            else v = bgc != null ? hex8(0xFF000000 | bgc) : "@*android:color/system_background_dark";
+            out.append("    <color name=\"coui_numeric_keyboard_inner_gradient_color_1\">").append(v).append("</color>\n");
+        }
+        String bd = ThemePrefs.getOption(pkg, "pinkeyborder");
+        PinEffects.republish();   // spessore del bordo (persist.oxytheme.pin_key_stroke), letto dal modulo
+        if (!bd.isEmpty()) {
+            String v = OptionGroupsDialog.CUSTOM.equals(bd)
+                    ? hex8(0xFF000000 | (ThemePrefs.getCustomColor(pkg + "_pinkeyborder") & 0xFFFFFF)) : accV;
+            out.append("    <color name=\"coui_numeric_keyboard_border_color\">").append(v).append("</color>\n");
+        }
+        return out.toString();
     }
 
     /** Uno stile scelto di questo pacchetto usa il bordo sfumato (nome che finisce in "sfumato")? */
@@ -2095,13 +2131,13 @@ public class MainActivity extends AppCompatActivity {
             body.append(gradColors(pkg));
             return body.length() == 0 ? null : "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>" + body + "</resources>";
         }
-        String rpl = (ds ? "" : rippleRefs(pkg)) + gradColors(pkg) + pinKeyValues(pkg) + appCustomValues(pkg);
+        String rpl = (ds ? "" : rippleRefs(pkg)) + gradColors(pkg) + pinKeyValues(ctx, pkg) + appCustomValues(pkg);
         if (!ds || !"com.android.systemui".equals(pkg))
             return rpl.isEmpty() ? null : "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n" + rpl + "</resources>";
         StringBuilder sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n");
         boolean any = !rpl.isEmpty();
         sb.append(rpl);
-        if (OptionGroupsDialog.CUSTOM.equals(ThemePrefs.getOption(pkg, "pinbg"))) {
+        if (OptionGroupsDialog.CUSTOM.equals(ThemePrefs.getOption(pkg, "pinbg")) && !SystemVariant.isCos17()) {
             int rgb = ThemePrefs.getCustomColor(pkg + "_pinbg") & 0xFFFFFF;
             String[][] m = {
                     {"coui_numeric_keyboard_border_color", hex8(0xFF000000 | rgb)},
@@ -2885,7 +2921,7 @@ public class MainActivity extends AppCompatActivity {
      * ASSET_REV (da fare ogni volta che si cambiano i file dei temi o il modo di compilarli). Non e' piu' l'ora di installazione:
      * reinstallare lo stesso Theme non fa rifare tutte le app.
      */
-    static final int ASSET_REV = 43;
+    static final int ASSET_REV = 44;
 
     private static java.util.Map<String, String> assetHashes;
 

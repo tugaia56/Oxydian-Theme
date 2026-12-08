@@ -92,6 +92,12 @@ public final class SystemVariant {
         return A17.equals(v) || A16.equals(v) || A15.equals(v);
     }
 
+    /** ColorOS 17 (OnePlus su Android 17): tastierino PIN nuovo, colorato dal modulo Oxydian con le scelte del Theme. */
+    public static boolean isCos17() {
+        String saved = ThemePrefs.getSystemVariant();
+        return OOS17.equals(saved.isEmpty() ? sAuto : saved);
+    }
+
     /** Suffisso della cartella negli asset: vuoto per OxygenOS 16 (la base). */
     public static String dirSuffix(String variant) {
         switch (variant) {

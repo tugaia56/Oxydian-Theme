@@ -83,7 +83,11 @@ final class PinEffects {
             ThemePrefs.setFlag(BOUNCE, false);
             ThemePrefs.setOption("pinfx", "anim", "1");
         }
+        // ColorOS 17: spessore del bordo dei tasti che disegna il modulo (vuoto = nessun bordo scelto)
+        String bd = ThemePrefs.getOption("com.android.systemui", "pinkeyborder");
+        String stroke = bd.isEmpty() ? "" : bd.endsWith("spesso") ? "3" : "1.5";
         Shell.cmd("resetprop persist.oxytheme.pin_bounce \"" + animation() + "\"",
+                "resetprop persist.oxytheme.pin_key_stroke \"" + stroke + "\"",
                 "resetprop persist.oxytheme.pin_glass \"\"").submit();   // tolta: si azzera
     }
 }
