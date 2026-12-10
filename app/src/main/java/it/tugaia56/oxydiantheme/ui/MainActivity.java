@@ -2787,7 +2787,7 @@ public class MainActivity extends AppCompatActivity {
             if (sysTarget && groupAction == ACT_ACTIVATE) ThemePrefs.setUiRestartPending(true);
             if (sysTarget) AospTheme.apply(MainActivity.this, groupAction == ACT_ACTIVATE);
             // icone Wi-Fi/segnale e pack icone Impostazioni hanno l'accento scritto dentro: si rifanno anche loro
-            if (sysTarget && groupAction == ACT_ACTIVATE) { busyUpdate(getString(R.string.busy_styles)); it.tugaia56.oxydiantheme.utils.OxyLog.log("rebuildStale start"); StyleActivity.rebuildStale(MainActivity.this); it.tugaia56.oxydiantheme.utils.OxyLog.log("rebuildStale end"); }
+            if (groupAction == ACT_ACTIVATE) { busyUpdate(getString(R.string.busy_styles)); it.tugaia56.oxydiantheme.utils.OxyLog.log("rebuildStale start"); StyleActivity.rebuildStale(MainActivity.this); it.tugaia56.oxydiantheme.utils.OxyLog.log("rebuildStale end"); }
             // colori di sistema gia' scelti: si riapplicano anche quando si installa un'altra app
             if (!(sysTarget && groupAction == ACT_ACTIVATE) && anyActivate && ThemePrefs.isDarkShadowEnabled(SystemColorsDialog.PKG)) AospTheme.apply(MainActivity.this, true);
 
