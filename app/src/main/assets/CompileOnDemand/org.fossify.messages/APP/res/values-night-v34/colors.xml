@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="you_background_color">@*android:color/background_dark</color>
+    <color name="you_bottom_bar_color">@*android:color/background_dark</color>
+    <color name="you_status_bar_color">@*android:color/background_dark</color>
+    <color name="you_dialog_background_color">@*android:color/background_dark</color>
+    <color name="you_surface_color">@*android:color/background_dark</color>
+    <color name="you_selected_item_background_color">@*android:color/button_material_dark</color>
+</resources>
