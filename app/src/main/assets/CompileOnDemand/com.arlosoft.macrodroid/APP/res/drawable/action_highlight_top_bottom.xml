@@ -2,9 +2,17 @@
 <layer-list
   xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape>
-            <solid android:color="@*android:color/background_dark" />
-            <stroke android:width="1.0dip" android:color="@*android:color/accent_material_dark" />
+        <layer-list>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="linear" android:angle="315" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3" />
         </shape>
+    </item>
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@*android:color/background_dark" />
+        </shape>
+    </item>
+</layer-list>
     </item>
 </layer-list>

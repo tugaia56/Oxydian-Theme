@@ -2,11 +2,20 @@
 <ripple android:color="?android:colorControlHighlight"
   xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
+        <layer-list>
+    <item>
         <shape android:shape="rectangle">
-            <solid android:color="@*android:color/background_dark" />
-			<stroke android:width="1.5dip" android:color="@*android:color/accent_material_dark"/>
-            <corners android:radius="28.0dip" />
+            <corners android:radius="28dp" />
+            <gradient android:type="linear" android:angle="315" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3" />
         </shape>
+    </item>
+    <item android:left="1.5dp" android:top="1.5dp" android:right="1.5dp" android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="26.5dp" />
+            <solid android:color="@*android:color/background_dark" />
+        </shape>
+    </item>
+</layer-list>
     </item>
 </ripple>
 

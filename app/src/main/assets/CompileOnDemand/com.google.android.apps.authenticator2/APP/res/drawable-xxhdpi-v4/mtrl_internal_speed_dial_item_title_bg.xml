@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <inset android:inset="4.0dip"
     xmlns:android="http://schemas.android.com/apk/res/android">
-    <shape android:shape="rectangle">
-        <stroke android:color="@*android:color/accent_material_dark" android:width="1.0dp"/>
-        <corners android:radius="8.0dip" />
-   <solid android:color="@*android:color/background_dark" />
-    </shape>
+    <layer-list>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <gradient android:type="linear" android:angle="315" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3" />
+        </shape>
+    </item>
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="7dp" />
+            <solid android:color="@*android:color/background_dark" />
+        </shape>
+    </item>
+</layer-list>
 </inset>

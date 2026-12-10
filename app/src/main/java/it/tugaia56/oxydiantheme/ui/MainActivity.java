@@ -2106,11 +2106,11 @@ public class MainActivity extends AppCompatActivity {
     private static final String FOSSIFY = "org.fossify.messages";
 
     static String[] gradValues(String pkg) {
-        return FOSSIFY.equals(pkg) ? GradBorder.overlayValuesOrSolid() : GradBorder.overlayValues();
+        return FOSSIFY.equals(pkg) || GradPackages.has(pkg) ? GradBorder.overlayValuesOrSolid() : GradBorder.overlayValues();
     }
 
     static boolean usesGrad(String pkg) {
-        if (FOSSIFY.equals(pkg)) return true;
+        if (FOSSIFY.equals(pkg) || GradPackages.has(pkg)) return true;
         for (String g : new String[]{"notifstyle", "toaststyle", "dialogstyle"})
             if (ThemePrefs.getOption(pkg, g).endsWith("sfumato")) return true;
         return false;
