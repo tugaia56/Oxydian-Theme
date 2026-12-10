@@ -2021,7 +2021,7 @@ public class MainActivity extends AppCompatActivity {
             sb.append('|').append(g.id).append('=').append(c);
             if (OptionGroupsDialog.CUSTOM.equals(c)) sb.append(String.format("#%08X", ThemePrefs.getCustomColor(key + "_" + g.id)));
         }
-        if (usesGrad(pkg)) sb.append("|grad=").append(String.join(",", gradValues(pkg)));
+        if (usesGrad(pkg)) sb.append("|grad=").append(String.join(",", gradValues(pkg))).append(GradBorder.isOn() ? "@" + GradBorder.overlayAngle() : "");
         if (usesPinKeys(pkg)) sb.append("|pk=v1");
         if (SoundProfileColors.PKG.equals(pkg) && SoundProfileColors.followsColours())
             sb.append("|tint=").append(ThemePrefs.accentColor()).append(',').append(SystemColorsDialog.effBg(ctx));
@@ -2122,7 +2122,8 @@ public class MainActivity extends AppCompatActivity {
         String[] v = gradValues(pkg);
         return "    <color name=\"oxy_grad_c1\">" + v[0] + "</color>\n"
                 + "    <color name=\"oxy_grad_c2\">" + v[1] + "</color>\n"
-                + "    <color name=\"oxy_grad_c3\">" + v[2] + "</color>\n";
+                + "    <color name=\"oxy_grad_c3\">" + v[2] + "</color>\n"
+                + "    <integer name=\"oxy_grad_angle\">" + (GradBorder.isOn() ? GradBorder.overlayAngle() : 315) + "</integer>\n";
     }
 
     static String customValuesXml(Context ctx, String pkg, boolean ds) {

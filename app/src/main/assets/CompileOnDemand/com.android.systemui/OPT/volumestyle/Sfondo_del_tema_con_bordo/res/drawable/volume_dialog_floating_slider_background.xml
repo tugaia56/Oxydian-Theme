@@ -4,7 +4,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="28dp" />
-            <gradient android:type="linear" android:angle="315" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3" />
+            <gradient android:type="linear" android:angle="@integer/oxy_grad_angle" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3" />
         </shape>
     </item>
     <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">

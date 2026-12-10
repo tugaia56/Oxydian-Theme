@@ -23,7 +23,7 @@
         <shape android:shape="rectangle">
             <corners android:topLeftRadius="@dimen/top_left" android:topRightRadius="@dimen/top_right" android:bottomLeftRadius="@dimen/bottom_left" android:bottomRightRadius="@dimen/bottom_right"/>
             <size android:height="36.0dip" android:width="36.0dip" />
-            <gradient android:angle="315" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3"/>
+            <gradient android:angle="@integer/oxy_grad_angle" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3"/>
         </shape>
     </item>
     <item android:gravity="center">

@@ -47,6 +47,18 @@ final class GradBorder {
         return c == null ? null : (c | 0xFF000000);
     }
 
+    /** Angolo (gradi, multipli di 45) delle sfumature degli overlay secondo la direzione scelta nel modulo. */
+    static int overlayAngle() {
+        Integer d = parse(prop("persist.obsidian.grad_dir"));
+        switch (d == null ? 0 : d) {
+            case 1: return 0;
+            case 2: return 180;
+            case 3: return 270;
+            case 4: return 90;
+            default: return 315;
+        }
+    }
+
     static boolean isOn() {
         return "1".equals(prop("persist.obsidian.grad_on"));
     }

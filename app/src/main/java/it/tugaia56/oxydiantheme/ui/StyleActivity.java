@@ -473,7 +473,7 @@ public class StyleActivity extends AppCompatActivity {
         String f = optFamily(pack);
         return ThemePrefs.getIconOpt(f + "bgcolor", 0) + "," + ThemePrefs.getIconOpt(f + "solid", 0) + ","
                 + ThemePrefs.getIconOpt(f + "shape", 0) + "," + ThemePrefs.getIconOpt(f + "iconcolor", 0)
-                + "," + (GradBorder.isOn() ? String.join("/", GradBorder.overlayValues()) : "off");
+                + "," + (GradBorder.isOn() ? String.join("/", GradBorder.overlayValues()) + "@" + GradBorder.overlayAngle() : "off");
     }
 
     private static String colorHex(int choice) {
@@ -523,6 +523,7 @@ public class StyleActivity extends AppCompatActivity {
         for (int i = 0; i < 3; i++) {
             sb.append("    <color name=\"oxy_grad_c").append(i + 1).append("\">").append(grad ? gv[i] : "#00000000").append("</color>\n");
         }
+        sb.append("    <integer name=\"oxy_grad_angle\">").append(grad ? GradBorder.overlayAngle() : 315).append("</integer>\n");
         sb.append("    <color name=\"oxy_grad_mask\">").append(!grad ? "#00000000"
                 : solid ? colorHex(bgColor) : "@*android:color/system_background_dark").append("</color>\n");
         String[] nm = {"top_left_in", "top_right_in", "bottom_left_in", "bottom_right_in"};
