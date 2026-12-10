@@ -713,7 +713,7 @@ public class StyleActivity extends AppCompatActivity {
                 }
                 String st = before.get(ov);
                 boolean active = "[x]".equals(st);
-                String sig = style + ":" + accent + ((i == 3 || i == 4) ? ":" + iconOptsKey(style) : "")
+                String sig = style + ":" + accent + ":" + MainActivity.assetHash(TARGET_PKG[i]) + ((i == 3 || i == 4) ? ":" + iconOptsKey(style) : "")
                         + sizeKey(i);
                 if (sig.equals(ThemePrefs.getStyleBuilt(slot))) continue;
                 if (!batchOpen) { ThemeCompiler.beginBatch(); batchOpen = true; }
