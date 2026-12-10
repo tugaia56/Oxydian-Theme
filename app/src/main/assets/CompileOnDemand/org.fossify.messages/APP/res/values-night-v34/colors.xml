@@ -6,4 +6,8 @@
     <color name="you_dialog_background_color">@*android:color/background_dark</color>
     <color name="you_surface_color">@*android:color/background_dark</color>
     <color name="you_selected_item_background_color">@*android:color/button_material_dark</color>
+    <!-- colore principale dell'app = bolle inviate (l'app le tinge con questo): scelta dal Theme -->
+    <color name="you_primary_color">@color/oxy_bubble_out</color>
+    <!-- tocco / selezione dei messaggi -->
+    <color name="activated_item_foreground">@*android:color/ripple_material_dark</color>
 </resources>

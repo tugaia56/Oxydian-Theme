@@ -2021,7 +2021,7 @@ public class MainActivity extends AppCompatActivity {
             sb.append('|').append(g.id).append('=').append(c);
             if (OptionGroupsDialog.CUSTOM.equals(c)) sb.append(String.format("#%08X", ThemePrefs.getCustomColor(key + "_" + g.id)));
         }
-        if (usesGrad(pkg)) sb.append("|grad=").append(String.join(",", GradBorder.overlayValues()));
+        if (usesGrad(pkg)) sb.append("|grad=").append(String.join(",", gradValues(pkg)));
         if (usesPinKeys(pkg)) sb.append("|pk=v1");
         if (SoundProfileColors.PKG.equals(pkg) && SoundProfileColors.followsColours())
             sb.append("|tint=").append(ThemePrefs.accentColor()).append(',').append(SystemColorsDialog.effBg(ctx));
@@ -2102,7 +2102,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Uno stile scelto di questo pacchetto usa il bordo sfumato (nome che finisce in "sfumato")? */
+    /** Fossify Messages: bordi (popup, dialog, bolle) sempre con i colori del modulo; sfumatura spenta = bordo pieno. */
+    private static final String FOSSIFY = "org.fossify.messages";
+
+    static String[] gradValues(String pkg) {
+        return FOSSIFY.equals(pkg) ? GradBorder.overlayValuesOrSolid() : GradBorder.overlayValues();
+    }
+
     static boolean usesGrad(String pkg) {
+        if (FOSSIFY.equals(pkg)) return true;
         for (String g : new String[]{"notifstyle", "toaststyle", "dialogstyle"})
             if (ThemePrefs.getOption(pkg, g).endsWith("sfumato")) return true;
         return false;
@@ -2111,7 +2119,7 @@ public class MainActivity extends AppCompatActivity {
     /** Colori del bordo sfumato per gli stili "con bordo sfumato" (solo se servono). */
     static String gradColors(String pkg) {
         if (!usesGrad(pkg)) return "";
-        String[] v = GradBorder.overlayValues();
+        String[] v = gradValues(pkg);
         return "    <color name=\"oxy_grad_c1\">" + v[0] + "</color>\n"
                 + "    <color name=\"oxy_grad_c2\">" + v[1] + "</color>\n"
                 + "    <color name=\"oxy_grad_c3\">" + v[2] + "</color>\n";
@@ -2216,6 +2224,9 @@ public class MainActivity extends AppCompatActivity {
             {"Orion.Soft", "cards", ""},    // i colori li scrive SoundProfileColors (values-v34)
             {"Orion.Soft", "header", ""},
             {"com.wunderground.android.weather", "widget", "background_light"},   // sfondo del widget (di serie trasparente)
+            // Fossify Messages: bolle ricevute e inviate (il quarto valore e' il colore di serie)
+            {"org.fossify.messages", "bubblein", "oxy_bubble_in", "#44888888"},
+            {"org.fossify.messages", "bubbleout", "oxy_bubble_out", "@android:color/system_accent1_400"},
     };
 
     private static boolean appAllowsCustom(String pkg, String group) {
@@ -2226,7 +2237,12 @@ public class MainActivity extends AppCompatActivity {
     private static String appCustomValues(String pkg) {
         StringBuilder sb = new StringBuilder();
         for (String[] c : APP_CUSTOM) {
-            if (!c[0].equals(pkg) || c[2].isEmpty() || !OptionGroupsDialog.CUSTOM.equals(ThemePrefs.getOption(pkg, c[1]))) continue;
+            if (!c[0].equals(pkg) || c[2].isEmpty()) continue;
+            if (!OptionGroupsDialog.CUSTOM.equals(ThemePrefs.getOption(pkg, c[1]))) {
+                // colore di serie (quarto valore), sempre scritto se l'app lo richiama dai suoi disegni
+                if (c.length > 3) sb.append("    <color name=\"").append(c[2]).append("\">").append(c[3]).append("</color>\n");
+                continue;
+            }
             sb.append("    <color name=\"").append(c[2]).append("\">")
                     .append(hex8(ThemePrefs.getCustomColor(pkg + "_" + c[1]))).append("</color>\n");   // con la trasparenza scelta
         }

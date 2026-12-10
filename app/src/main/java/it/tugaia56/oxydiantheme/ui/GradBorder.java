@@ -47,6 +47,13 @@ final class GradBorder {
         return c == null ? null : (c | 0xFF000000);
     }
 
+    /** Per i bordi che non hanno "sfumato" nel nome: se la sfumatura e' spenta (modulo) il bordo e' pieno, in accento. */
+    static String[] overlayValuesOrSolid() {
+        if ("1".equals(prop("persist.obsidian.grad_on"))) return overlayValues();
+        final String acc = "@*android:color/accent_material_dark";
+        return new String[]{acc, acc, acc};
+    }
+
     /** Colori della sfumatura per gli overlay (stile "con bordo sfumato"): riferimento all'accento o esadecimale. */
     static String[] overlayValues() {
         final String acc = "@*android:color/accent_material_dark";
