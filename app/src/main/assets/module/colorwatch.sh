@@ -52,15 +52,16 @@ while true; do
   pid=$(pidof com.android.systemui)
   [ -n "$pid" ] && [ "$pid" != "$last" ] || continue
   last=$pid
+  echo "colorwatch: nuovo SystemUI rilevato $(date)" >> "$LOG"
   # al massimo una riparazione ogni 60 secondi (un ciclo di riavvii di SystemUI non deve ripetersi all'infinito): se e' troppo presto si aspetta, senza saltarla
   now=$(date +%s)
   wait=$((60 - (now - lastfix)))
   [ $wait -gt 0 ] && sleep $wait
   pid=$(pidof com.android.systemui); [ -n "$pid" ] && last=$pid
-  # SystemUI rifa' i suoi colori in pochi secondi. OxygenOS: si lascia prima finire l'avvio (12 s) e poi si controlla ogni 2 secondi per 40;
+  # SystemUI rifa' i suoi colori in pochi secondi. OxygenOS: si lascia prima finire l'avvio (4 s) e poi si controlla ogni secondo per 40;
   # Android puro: si controlla ogni secondo per 20. Appena quelli del sistema stanno davanti, si rimettono quelli del Theme.
   # Android puro: il sistema a volte rimette i suoi colori piu' tardi di 20 secondi (verificato su RisingOS): si controlla per 60
-  if [ -n "$OPLUS" ]; then step=2; max=20; sleep 12; else step=1; max=60; [ -f "$MODDIR/fixedcolors.sh" ] || continue; fi
+  if [ -n "$OPLUS" ]; then step=1; max=40; sleep 4; else step=1; max=60; [ -f "$MODDIR/fixedcolors.sh" ] || continue; fi
   n=0
   fixes=0
   while [ $n -lt $max ]; do
