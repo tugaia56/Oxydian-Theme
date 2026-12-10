@@ -472,7 +472,8 @@ public class StyleActivity extends AppCompatActivity {
     private static String iconOptsKey(String pack) {
         String f = optFamily(pack);
         return ThemePrefs.getIconOpt(f + "bgcolor", 0) + "," + ThemePrefs.getIconOpt(f + "solid", 0) + ","
-                + ThemePrefs.getIconOpt(f + "shape", 0) + "," + ThemePrefs.getIconOpt(f + "iconcolor", 0);
+                + ThemePrefs.getIconOpt(f + "shape", 0) + "," + ThemePrefs.getIconOpt(f + "iconcolor", 0)
+                + "," + (GradBorder.isOn() ? String.join("/", GradBorder.overlayValues()) : "off");
     }
 
     private static String colorHex(int choice) {
@@ -516,6 +517,19 @@ public class StyleActivity extends AppCompatActivity {
         sb.append("    <dimen name=\"top_right\">").append(c[1]).append("</dimen>\n");
         sb.append("    <dimen name=\"bottom_left\">").append(c[2]).append("</dimen>\n");
         sb.append("    <dimen name=\"bottom_right\">").append(c[3]).append("</dimen>\n");
+        // Bordo sfumato: anello in sfumatura sopra il bordo normale; trasparente se spento o se il bordo non e' in accento.
+        boolean grad = GradBorder.isOn() && bgColor == 0;
+        String[] gv = GradBorder.overlayValues();
+        for (int i = 0; i < 3; i++) {
+            sb.append("    <color name=\"oxy_grad_c").append(i + 1).append("\">").append(grad ? gv[i] : "#00000000").append("</color>\n");
+        }
+        sb.append("    <color name=\"oxy_grad_mask\">").append(!grad ? "#00000000"
+                : solid ? colorHex(bgColor) : "@*android:color/system_background_dark").append("</color>\n");
+        String[] nm = {"top_left_in", "top_right_in", "bottom_left_in", "bottom_right_in"};
+        for (int i = 0; i < 4; i++) {
+            float r = Math.max(0f, Float.parseFloat(c[i].replace("dp", "")) - 1.5f);
+            sb.append("    <dimen name=\"").append(nm[i]).append("\">").append(r).append("dp</dimen>\n");
+        }
         return sb.append("</resources>").toString();
     }
 

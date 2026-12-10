@@ -47,6 +47,10 @@ final class GradBorder {
         return c == null ? null : (c | 0xFF000000);
     }
 
+    static boolean isOn() {
+        return "1".equals(prop("persist.obsidian.grad_on"));
+    }
+
     /** Per i bordi che non hanno "sfumato" nel nome: se la sfumatura e' spenta (modulo) il bordo e' pieno, in accento. */
     static String[] overlayValuesOrSolid() {
         if ("1".equals(prop("persist.obsidian.grad_on"))) return overlayValues();

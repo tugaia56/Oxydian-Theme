@@ -14,6 +14,20 @@
             <solid android:color="@color/solid_bg_color" />
         </shape>
     </item>
+    <item android:gravity="center">
+        <shape android:shape="rectangle">
+            <corners android:topLeftRadius="@dimen/top_left" android:topRightRadius="@dimen/top_right" android:bottomLeftRadius="@dimen/bottom_left" android:bottomRightRadius="@dimen/bottom_right"/>
+            <size android:height="36.0dip" android:width="36.0dip" />
+            <gradient android:angle="315" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3"/>
+        </shape>
+    </item>
+    <item android:gravity="center">
+        <shape android:shape="rectangle">
+            <corners android:topLeftRadius="@dimen/top_left_in" android:topRightRadius="@dimen/top_right_in" android:bottomLeftRadius="@dimen/bottom_left_in" android:bottomRightRadius="@dimen/bottom_right_in"/>
+            <size android:height="33.0dip" android:width="33.0dip" />
+            <solid android:color="@color/oxy_grad_mask"/>
+        </shape>
+    </item>
     <item android:gravity="center" android:height="24.0dip" android:width="24.0dip" android:top="0.0dip" android:start="0.0dip">
 		<vector android:tint="@*android:color/accent_material_dark" android:height="54.0dip" android:width="54.0dip" android:viewportWidth="54.0" android:viewportHeight="54.0">
 			<group>
