@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetTop="4dp" android:insetBottom="4dp" android:insetLeft="2dp" android:insetRight="2dp">
     <ripple android:color="@*android:color/ripple_material_dark">
-        <item><shape><solid android:color="@*android:color/background_dark" /><stroke android:width="1.5dp" android:color="@*android:color/accent_material_dark" /><corners android:radius="8dp" /><padding android:left="12dp" android:right="12dp" android:top="8dp" android:bottom="8dp" /></shape></item>
+        <item><layer-list>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <gradient android:type="linear" android:angle="315" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3" />
+        </shape>
+    </item>
+    <item android:left="1.5dp" android:top="1.5dp" android:right="1.5dp" android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="6.5dp" />
+            <solid android:color="@*android:color/background_dark" />
+            <padding android:left="12dp" android:right="12dp" android:top="8dp" android:bottom="8dp" />
+        </shape>
+    </item>
+</layer-list></item>
     </ripple>
 </inset>
