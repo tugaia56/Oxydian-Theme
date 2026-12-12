@@ -294,6 +294,12 @@ Riattivare i loro temi?</item>
         <item quantity="one">%d selezionata</item>
         <item quantity="other">%d selezionate</item>
     </plurals>
+    <string name="fab_select_inactive">Seleziona i non attivi</string>
+    <string name="select_inactive_none">Tutti gli overlay sono già attivi</string>
+    <plurals name="select_inactive_done">
+        <item quantity="one">%d non attivo selezionato</item>
+        <item quantity="other">%d non attivi selezionati</item>
+    </plurals>
     <string name="fab_toggle_sel">Cambia stato selezionate</string>
     <string name="btn_toggle">Cambia stato</string>
     <string name="toggle_none">Spunta overlay attivi o disattivati</string>

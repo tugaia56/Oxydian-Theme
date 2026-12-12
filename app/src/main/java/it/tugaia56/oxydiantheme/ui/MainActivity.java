@@ -841,6 +841,9 @@ public class MainActivity extends AppCompatActivity {
             new Thread(() -> it.tugaia56.oxydiantheme.utils.UiRestart.run()).start();
         });
         addFabDivider(menu);
+        // Selezione rapida: salta gli overlay gia' attivi e spunta solo gli altri (nuovi o spenti)
+        addFabRow(menu, R.string.fab_select_inactive, R.drawable.ic_fab_check, false, this::selectInactive);
+        addFabDivider(menu);
         // Cambia stato: gli attivi si spengono e i spenti si accendono
         addFabRow(menu, R.string.fab_toggle_sel, R.drawable.ic_fab_swap, false, () -> runSelected(ACT_TOGGLE));
         addFabRow(menu, R.string.fab_disable_sel, R.drawable.ic_fab_block, false, () -> runSelected(ACT_DISABLE));
@@ -1864,6 +1867,22 @@ public class MainActivity extends AppCompatActivity {
         mSelected.clear();
         if (on) for (AppEntry e : mVisible) mSelected.add(e.name);
         mList.getAdapter().notifyDataSetChanged();
+    }
+
+    /** Spunta solo le voci il cui overlay non e' attivo (mai installato o spento); quelle attive restano libere. */
+    private void selectInactive() {
+        if (mBusy) return;
+        closeFab();
+        mSelected.clear();
+        int n = 0;
+        for (AppEntry e : mVisible) {
+            Integer st = mState.get(e.name);
+            if (st == null || st == ST_NONE || st == ST_DISABLED) { mSelected.add(e.name); n++; }
+        }
+        mList.getAdapter().notifyDataSetChanged();
+        syncMaster();
+        Toast.makeText(this, n == 0 ? getString(R.string.select_inactive_none)
+                : getResources().getQuantityString(R.plurals.select_inactive_done, n, n), Toast.LENGTH_SHORT).show();
     }
 
     /** Numero delle voci spuntate nel FAB: a pillola con il numero quando ce n'e' almeno una. */

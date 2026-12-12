@@ -295,6 +295,12 @@ Enable their themes again?</item>
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
     </plurals>
+    <string name="fab_select_inactive">Select inactive ones</string>
+    <string name="select_inactive_none">All overlays are already active</string>
+    <plurals name="select_inactive_done">
+        <item quantity="one">%d inactive one selected</item>
+        <item quantity="other">%d inactive ones selected</item>
+    </plurals>
     <string name="fab_toggle_sel">Switch state of selected</string>
     <string name="btn_toggle">Switch state</string>
     <string name="toggle_none">Tick active or disabled overlays</string>
