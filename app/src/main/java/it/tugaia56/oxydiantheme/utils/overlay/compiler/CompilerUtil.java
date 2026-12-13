@@ -63,6 +63,9 @@ public class CompilerUtil {
             overlayElement.setAttribute("android:category", category);
             overlayElement.setAttribute("android:priority", String.valueOf(1));
             overlayElement.setAttribute("android:targetPackage", targetPackage);
+            // Le app che dichiarano <overlayable> accettano solo gli overlay che dicono il nome del gruppo
+            if ("com.google.android.documentsui".equals(targetPackage))
+                overlayElement.setAttribute("android:targetName", "DocumentsUICustomization");
             overlayElement.setAttribute("android:isStatic", "false");
             rootElement.appendChild(overlayElement);
 

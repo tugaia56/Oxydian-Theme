@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lo stile e' tra i pochi elementi che DocumentsUI lascia cambiare (overlayable DocumentsUICustomization):
+         sfondo del Theme, cartella corrente in accento (colorAccent), le altre in bianco (colorControlNormal) -->
+    <style name="DocumentsTheme" parent="@*android:style/Theme.DeviceDefault.DocumentsUI">
+        <item name="android:colorBackground">@*android:color/background_dark</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:actionModeBackground">?android:attr/colorBackground</item>
+        <item name="android:actionBarSize">56dp</item>
+        <item name="android:strokeColor">#1fffffff</item>
+        <item name="android:listDivider">@*android:drawable/list_divider_material</item>
+        <item name="android:colorControlNormal">@*android:color/white</item>
+        <item name="android:colorControlActivated">@*android:color/accent_material_dark</item>
+        <item name="android:colorControlHighlight">@*android:color/ripple_material_dark</item>
+        <item name="android:colorPrimary">@*android:color/accent_material_dark</item>
+        <item name="android:colorAccent">@*android:color/accent_material_dark</item>
+        <item name="android:colorSecondary">@*android:color/accent_material_dark</item>
+        <item name="android:colorBackgroundFloating">@*android:color/background_dark</item>
+        <item name="android:statusBarColor">?android:attr/colorBackground</item>
+        <item name="android:navigationBarColor">?android:attr/colorBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="color_surface_header">@*android:color/background_dark</color>
+    <color name="primary">@*android:color/accent_material_dark</color>
+    <color name="list_item_selected_background_color">@*android:color/car_cyan_200</color>
+</resources>

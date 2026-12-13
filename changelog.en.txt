@@ -4,6 +4,7 @@ Added:
 - Fossify Messages follows the Theme
 - Overlay page menu: “Select inactive ones”
 - Gradient border in many more apps, in the Settings icons and in the Oxydian row (it needs the Oxydian module 1.1.17)
+- The Android file picker (“Files” app) follows the Theme
 Changed:
 - Wi-Fi and signal icons, and Settings icon packs, also on ColorOS 17
 - “Install” also refreshes the icon styles when they are out of date
