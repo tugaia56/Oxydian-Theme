@@ -105,8 +105,12 @@ if [ -f "$MODDIR/fixedcolors.sh" ]; then
   (
     # si riprova finche' i colori non risultano creati (all'avvio il sistema a volte non e' ancora pronto)
     # Android puro (niente OxygenOS): prima passata presto (12 s, al massimo 20 s di attesa del carico), cosi' l'accento torna subito;
-    # OxygenOS: attese lunghe di sempre (blocchi al PIN dopo l'avvio)
-    if [ -z "$(getprop ro.build.version.oplusrom)" ]; then DELAYS="12 20 40 60"; IDLEMAX=4; else DELAYS="45 45 60 90"; IDLEMAX=30; fi
+    # OxygenOS: mai durante il PIN (la schermata si blocca): si aspetta lo sblocco (ce_available), poi circa un minuto
+    if [ -z "$(getprop ro.build.version.oplusrom)" ]; then DELAYS="12 20 40 60"; IDLEMAX=4
+    else
+      until [ "$(getprop sys.user.0.ce_available)" = "true" ]; do sleep 2; done
+      DELAYS="40 30 60 90"; IDLEMAX=4
+    fi
     for t in $DELAYS; do
       sleep $t
       # gia' creati dal giro veloce (all'avvio): si salta il primo giro completo
