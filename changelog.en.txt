@@ -1,0 +1,13 @@
+Added:
+- ColorOS 17 (Android 17): system variant, chosen by hand or detected automatically
+- PIN keypad on ColorOS 17: choose the key background and border (it needs the Oxydian module 1.1.17)
+- Fossify Messages follows the Theme
+- Overlay page menu: “Select inactive ones”
+- Gradient border in many more apps, in the Settings icons and in the Oxydian row (it needs the Oxydian module 1.1.17)
+Changed:
+- Wi-Fi and signal icons, and Settings icon packs, also on ColorOS 17
+- “Install” also refreshes the icon styles when they are out of date
+- Colours come back faster after a SystemUI restart
+- New pack names: ColorOS / OOS and ColorOS / OOS Stock
+Removed:
+- On ColorOS 17 two overlays that the system does not accept are no longer shown
