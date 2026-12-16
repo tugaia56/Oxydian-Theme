@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="m3_sys_color_dynamic_dark_surface_container_low">@*android:color/background_dark</color>
+</resources>

@@ -1,0 +1,3 @@
+Aggiornato:
+- Gmail: la mail selezionata usa il colore accento e il testo è grigio chiaro
+- Sound Profile: nuova scelta «Come lo sfondo» per card e menu laterale

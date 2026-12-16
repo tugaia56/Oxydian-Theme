@@ -1,0 +1,3 @@
+Changed:
+- Gmail: the selected mail uses the accent colour and the text is light grey
+- Sound Profile: new choice to give cards and side menu the background colour
