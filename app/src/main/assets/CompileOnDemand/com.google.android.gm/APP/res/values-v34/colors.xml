@@ -88,4 +88,5 @@
     <color name="gm3_sys_color_dynamic_dark_error">@*android:color/holo_red_dark</color>		<!-- Sfondo badge -->
     <color name="gm3_sys_color_dynamic_dark_on_error">#ffffff</color>
     <color name="settingslib_thumb_on_color">#673ab7</color>
+    <color name="gm3_ref_palette_dynamic_neutral_variant70">#ffbdc1c6</color>
 </resources>

@@ -91,4 +91,6 @@
     <color name="workspace_logo_color_4">#ffffffff</color>
     <color name="workspace_logo_color_5">#ffffffff</color>
     <color name="yellow_fill">#ffffdea0</color>
+    <color name="tl_checked_state_dynamic_color">@*android:color/ripple_material_dark</color>
+    <color name="dynamic_highlight_color">@*android:color/ripple_material_dark</color>
 </resources>
