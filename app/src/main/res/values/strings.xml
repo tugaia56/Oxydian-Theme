@@ -341,4 +341,8 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="pin_fx_none">No touch animation</string>
     <string name="pin_fx_grow">Touch: the key grows</string>
     <string name="pin_fx_shrink">Touch: the key shrinks</string>
+    <string name="card_cardborder">Card border</string>
+    <string name="cardborder_on">With border</string>
+    <string name="cardborder_off">No border</string>
+    <string name="cardborder_apply">Press Install on the Overlay page to apply</string>
 </resources>

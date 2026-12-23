@@ -183,6 +183,7 @@ public final class ThemeCompiler {
         // i tasti della barra di navigazione nel launcher (com.android.launcher3) sono gli stessi file di SystemUI
         final String assetPkg = "com.android.launcher3".equals(targetPackage) ? "com.android.systemui" : targetPackage;
         copyAssets("CompileOnDemand/" + assetPkg + "/" + assetDir);
+        it.tugaia56.oxydiantheme.utils.CardBorder.apply(new java.io.File(ModuleConstants.DATA_DIR + "/CompileOnDemand/" + assetPkg + "/" + assetDir + "/res"));
         Shell.cmd("mkdir -p \"" + cacheRoot + "\"",
                 "mv -f \"" + ModuleConstants.DATA_DIR + "/CompileOnDemand/" + assetPkg + "/" + assetDir + "\" \"" + source + "\"").exec();
         // temi delle singole app (cartella APP): l'accento resta un riferimento al framework (vedi substituteAccent)
@@ -194,6 +195,7 @@ public final class ThemeCompiler {
             for (String opt : optionAssetPaths) {
                 copyAssets(opt);
                 String o = ModuleConstants.DATA_DIR + "/" + opt + "/res";
+                it.tugaia56.oxydiantheme.utils.CardBorder.apply(new java.io.File(o));
                 Shell.cmd("cd \"" + o + "\" && find . -type f | while read -r f; do"
                         + " d=\"" + source + "/res/$(dirname \"$f\")\"; b=$(basename \"$f\"); n=${b%.*};"
                         + " rm -f \"$d/$n\".*; done",

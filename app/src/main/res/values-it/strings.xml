@@ -340,4 +340,8 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="pin_fx_none">Nessuna animazione</string>
     <string name="pin_fx_grow">Al tocco si ingrandisce</string>
     <string name="pin_fx_shrink">Al tocco si rimpicciolisce</string>
+    <string name="card_cardborder">Bordo delle card</string>
+    <string name="cardborder_on">Con bordo</string>
+    <string name="cardborder_off">Senza bordo</string>
+    <string name="cardborder_apply">Premi Installa nella pagina Overlay per applicare</string>
 </resources>
