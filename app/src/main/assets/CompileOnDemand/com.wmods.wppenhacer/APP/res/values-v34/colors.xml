@@ -13,7 +13,7 @@
     <color name="m3_sys_color_dynamic_dark_primary">#ffffff</color>
     <color name="m3_sys_color_dynamic_dark_primary_container">@*android:color/accent_material_dark</color>
     <color name="m3_sys_color_dynamic_dark_surface">@*android:color/background_dark</color>
-    <color name="m3_sys_color_dynamic_dark_surface_container_highest">#26a69a</color>
+    <color name="m3_sys_color_dynamic_dark_surface_container_highest">@*android:color/button_material_dark</color>
     <color name="m3_sys_color_dynamic_dark_surface_variant">@*android:color/holo_primary</color>
     <color name="m3_sys_color_dynamic_light_on_primary_container">@*android:color/accent_material_dark</color>
     <color name="m3_sys_color_dynamic_tertiary_fixed">#c51162</color>

@@ -6,8 +6,8 @@
     <color name="settingslib_materialColorOutline">@*android:color/accent_material_dark</color>
     <color name="settingslib_materialColorPrimary">@*android:color/accent_material_dark</color>
     <color name="settingslib_materialColorPrimaryInverse">#00bfa5</color>
-    <color name="settingslib_materialColorSecondary">#1de9b6</color>
-    <color name="settingslib_materialColorSecondaryContainer">#004d40</color>
+    <color name="settingslib_materialColorSecondary">@*android:color/accent_material_dark</color>
+    <color name="settingslib_materialColorSecondaryContainer">@*android:color/button_material_dark</color>
     <color name="settingslib_materialColorSurfaceContainer">#2962ff</color>
     <color name="settingslib_materialColorSurfaceContainerHigh">#2979ff</color>
     <color name="settingslib_materialColorSurfaceContainerHighest">@*android:color/background_dark</color>

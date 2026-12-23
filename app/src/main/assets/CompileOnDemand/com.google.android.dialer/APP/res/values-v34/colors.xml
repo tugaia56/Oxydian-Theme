@@ -21,7 +21,7 @@
     <color name="sud_system_on_secondary_fixed_variant_dark">#aed581</color>
     <color name="sud_system_on_secondary_fixed_variant_light">#c5e1a5</color>
     <color name="sud_system_on_secondary_light">#dcedc8</color>
-    <color name="sud_system_on_surface_inverse_dark">#00e5ff</color>
+    <color name="sud_system_on_surface_inverse_dark">@*android:color/background_dark</color>
     <color name="sud_system_on_surface_inverse_light">#18ffff</color>
     <color name="sud_system_on_surface_variant_light">#00838f</color>
     <color name="sud_system_on_tertiary_container_dark">#0097a7</color>
@@ -71,8 +71,8 @@
     <color name="gm3_sys_color_dynamic_dark_surface_variant">@*android:color/accent_material_dark</color>						<!-- divisore tastierino -->
     <color name="gm3_sys_color_dynamic_light_on_tertiary">@*android:color/button_material_dark</color>
     <color name="gm3_sys_color_dynamic_light_outline">#b388ff</color>
-    <color name="gm3_sys_color_dynamic_on_primary_fixed_variant">#26a69a</color>
-    <color name="gm3_sys_color_dynamic_on_secondary_fixed">#4db6ac</color>
+    <color name="gm3_sys_color_dynamic_on_primary_fixed_variant">@*android:color/background_dark</color>
+    <color name="gm3_sys_color_dynamic_on_secondary_fixed">@*android:color/background_dark</color>
     <color name="gm3_sys_color_dynamic_secondary_fixed_dim">@*android:color/button_material_light</color>
     <color name="m3_sys_color_dynamic_dark_background">@*android:color/background_dark</color>
     <color name="m3_sys_color_dynamic_dark_outline_variant">#b2dfdb</color>

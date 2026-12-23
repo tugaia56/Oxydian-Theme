@@ -24,7 +24,7 @@
     <color name="sud_system_primary_fixed_dark">#42a5f5</color>
     <color name="sud_system_primary_fixed_dim_dark">#64b5f6</color>
     <color name="sud_system_primary_fixed_dim_light">#90caf9</color>
-    <color name="sud_system_surface_bright_dark">#00e5ff</color>
+    <color name="sud_system_surface_bright_dark">@*android:color/button_material_dark</color>
     <color name="sud_system_surface_bright_light">#18ffff</color>
     <color name="sud_system_surface_container_high_light">#00838f</color>
     <color name="sud_system_surface_container_highest_dark">#0097a7</color>
@@ -38,8 +38,8 @@
     <color name="sud_system_surface_variant_dark">#ffeb3b</color>
     <color name="sud_system_surface_variant_light">#ffee58</color>
     <color name="sud_system_tertiary_dark">#00bfa5</color>
-    <color name="sud_system_tertiary_fixed_dark">#1de9b6</color>
-    <color name="sud_system_tertiary_fixed_dim_dark">#64ffda</color>
+    <color name="sud_system_tertiary_fixed_dark">@*android:color/accent_material_dark</color>
+    <color name="sud_system_tertiary_fixed_dim_dark">@*android:color/accent_material_dark</color>
     <color name="sud_system_tertiary_fixed_dim_light">#a7ffeb</color>
     <color name="sud_system_tertiary_fixed_light">#004d40</color>
     <color name="sud_system_tertiary_light">#00695c</color>
