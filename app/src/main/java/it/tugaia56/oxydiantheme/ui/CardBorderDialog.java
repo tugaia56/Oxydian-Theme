@@ -1,8 +1,10 @@
 package it.tugaia56.oxydiantheme.ui;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -29,6 +31,27 @@ final class CardBorderDialog {
     private static final int[] LABELS = {R.string.cardborder_on, R.string.cardborder_dark, R.string.cardborder_mid, R.string.cardborder_light};
 
     static int label(int mode) { return LABELS[mode]; }
+
+    /** Sfondo di una card dell'app Theme, secondo la scelta (col bordo, anche sfumato, oppure piena senza bordo). */
+    static Drawable card(Context ctx, float radius, float density, int accent) {
+        final int mode = CardBorder.mode();
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(radius);
+        if (mode > 0) {
+            g.setColor(fill(ctx, mode));
+            return g;
+        }
+        Drawable gradient = GradBorder.card(ctx.getColor(R.color.card), radius, density, accent);
+        if (gradient != null) return gradient;
+        g.setColor(ctx.getColor(R.color.card));
+        g.setStroke((int) (1.5f * density), accent);
+        return g;
+    }
+
+    private static int fill(Context ctx, int mode) {
+        int id = Resources.getSystem().getIdentifier(CardBorder.fillName(mode), "color", "android");
+        return ctx.getResources().getColor(id, null);
+    }
 
     static void show(Activity act, IntConsumer onChoose) {
         final float dp = act.getResources().getDisplayMetrics().density;
@@ -63,8 +86,7 @@ final class CardBorderDialog {
                 card.setColor(bg);
                 card.setStroke(Math.max(1, (int) (1.5f * dp)), accent);
             } else {
-                int id = Resources.getSystem().getIdentifier(CardBorder.fillName(mode), "color", "android");
-                card.setColor(act.getResources().getColor(id, null));
+                card.setColor(fill(act, mode));
             }
             View sample = new View(act);
             sample.setBackground(card);

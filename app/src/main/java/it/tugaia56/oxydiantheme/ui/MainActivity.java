@@ -821,15 +821,7 @@ public class MainActivity extends AppCompatActivity {
         menu.removeAllViews();
         float d = getResources().getDisplayMetrics().density;
         // un unico riquadro con il bordo (quello delle card del Theme) che contiene tutte le voci
-        android.graphics.drawable.Drawable panel = GradBorder.card(getColor(R.color.card), 14 * d, d, ThemePrefs.accentColor());
-        if (panel == null) {
-            android.graphics.drawable.GradientDrawable pb = new android.graphics.drawable.GradientDrawable();
-            pb.setColor(getColor(R.color.card));
-            pb.setCornerRadius(14 * d);
-            pb.setStroke((int) (1.5f * d), ThemePrefs.accentColor());
-            panel = pb;
-        }
-        menu.setBackground(panel);
+        menu.setBackground(CardBorderDialog.card(this, 14 * d, d, ThemePrefs.accentColor()));
         menu.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
         menu.setElevation(6 * d);
         // dall'alto in basso; in fondo (vicino al FAB) le azioni sugli overlay spuntati
@@ -1422,18 +1414,7 @@ public class MainActivity extends AppCompatActivity {
         tintFab();
         if (mMaster != null) mMaster.setButtonTintList(android.content.res.ColorStateList.valueOf(ThemePrefs.accentColor()));
         float d = getResources().getDisplayMetrics().density;
-        for (View c : mCards) {
-            android.graphics.drawable.Drawable grad = GradBorder.card(getColor(R.color.card), 14 * d, d, ThemePrefs.accentColor());
-            if (grad != null) {
-                c.setBackground(grad);
-                continue;
-            }
-            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setColor(getColor(R.color.card));
-            g.setCornerRadius(14 * d);
-            g.setStroke((int) (1.5f * d), ThemePrefs.accentColor());
-            c.setBackground(g);
-        }
+        for (View c : mCards) c.setBackground(CardBorderDialog.card(this, 14 * d, d, ThemePrefs.accentColor()));
         String def = getString(R.string.options_default);
         String acc = ThemePrefs.getOption(SystemColorsDialog.PKG, "accent");
         String bg = ThemePrefs.getOption(SystemColorsDialog.PKG, "background");

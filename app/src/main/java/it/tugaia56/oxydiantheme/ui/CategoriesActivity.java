@@ -2,7 +2,6 @@ package it.tugaia56.oxydiantheme.ui;
 
 import android.content.Intent;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -80,11 +79,7 @@ public class CategoriesActivity extends AppCompatActivity {
             int m = (int) (4 * d);
             lp.setMargins(m, m, m, m);
             card.setLayoutParams(lp);
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(getColor(R.color.card));
-            g.setCornerRadius(14 * d);
-            g.setStroke((int) (1.5f * d), accent);
-            card.setBackground(g);
+            card.setBackground(CardBorderDialog.card(this, 14 * d, d, accent));
             card.setClickable(true);
             card.setFocusable(true);
             TextView t = new TextView(this);
