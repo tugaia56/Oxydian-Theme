@@ -36,7 +36,16 @@ public final class CardBorder {
 
     private CardBorder() {}
 
-    public static boolean borderless() { return ThemePrefs.isCardsBorderless(); }
+    /** Fa fede il valore di sistema: la scelta si puo' cambiare anche dal modulo. */
+    public static boolean borderless() {
+        boolean saved = ThemePrefs.isCardsBorderless();
+        try {
+            return android.provider.Settings.Global.getInt(
+                    it.tugaia56.oxydiantheme.ThemeApp.getAppContext().getContentResolver(), KEY, saved ? 1 : 0) == 1;
+        } catch (Throwable t) {
+            return saved;
+        }
+    }
 
     public static void set(boolean borderless) {
         ThemePrefs.setCardsBorderless(borderless);
