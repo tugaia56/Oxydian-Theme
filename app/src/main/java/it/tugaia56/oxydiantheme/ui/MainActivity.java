@@ -636,7 +636,7 @@ public class MainActivity extends AppCompatActivity {
         r7b.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         ViewGroup r7p = (ViewGroup) r7.getParent();
         r7p.addView(r7b, r7p.indexOfChild(r7), new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View borderCard = makeCard(R.string.card_cardborder, s, this::toggleCardBorder);
+        View borderCard = makeCard(R.string.card_cardborder, s, this::chooseCardBorder);
         mSubCardBorder = s[0];
         setCardHeight(borderCard, ViewGroup.LayoutParams.WRAP_CONTENT);
         r7b.addView(borderCard);
@@ -1297,15 +1297,14 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void toggleCardBorder() {
-        final boolean borderless = !it.tugaia56.oxydiantheme.utils.CardBorder.borderless();
-        new Thread(() -> {
-            it.tugaia56.oxydiantheme.utils.CardBorder.set(borderless);
+    private void chooseCardBorder() {
+        CardBorderDialog.show(this, mode -> new Thread(() -> {
+            it.tugaia56.oxydiantheme.utils.CardBorder.set(mode);
             runOnUiThread(() -> {
                 refreshCards();
                 Toast.makeText(this, R.string.cardborder_apply, Toast.LENGTH_LONG).show();
             });
-        }).start();
+        }).start());
     }
 
     private void toggleBlur() {
@@ -1466,7 +1465,7 @@ public class MainActivity extends AppCompatActivity {
         if (mWifiCard != null) mWifiCard.setVisibility(wifiSigVis);
         if (mSignalCard != null) mSignalCard.setVisibility(wifiSigVis);
         // le card di Impostazioni si scelgono solo su Android puro (su OxygenOS le gestisce il tema di sistema)
-        if (mSubCardBorder != null) mSubCardBorder.setText(it.tugaia56.oxydiantheme.utils.CardBorder.borderless() ? R.string.cardborder_off : R.string.cardborder_on);
+        if (mSubCardBorder != null) mSubCardBorder.setText(CardBorderDialog.label(it.tugaia56.oxydiantheme.utils.CardBorder.mode()));
         if (mSCardsCard != null) mSCardsCard.setVisibility(SystemVariant.isPure() ? View.VISIBLE : View.GONE);
         if (mSubSCards != null) mSubSCards.setText(SettingsCards.label(this, ThemePrefs.getSettingsCards()));
         // su Android puro la scheda accanto (Pack Icone) e' nascosta: senza altezza propria la riga si schiaccia e il tastierino sparisce
@@ -3024,7 +3023,7 @@ public class MainActivity extends AppCompatActivity {
         StringBuilder sb = new StringBuilder().append(updatedTime(ctx)).append('.').append(assetHash(e.pkg)).append(':');
         if ((dep & 1) != 0) sb.append(String.format("%08X", ThemePrefs.accentColor()));
         if ((dep & 2) != 0) sb.append(BackgroundRemap.key());
-        if (it.tugaia56.oxydiantheme.utils.CardBorder.borderless() && it.tugaia56.oxydiantheme.utils.CardBorder.hasCards(ctx, e.pkg)) sb.append(":nb");
+        if (it.tugaia56.oxydiantheme.utils.CardBorder.borderless() && it.tugaia56.oxydiantheme.utils.CardBorder.hasCards(ctx, e.pkg)) sb.append(":nb").append(it.tugaia56.oxydiantheme.utils.CardBorder.mode());
         return sb.toString();
     }
 

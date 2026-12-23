@@ -249,9 +249,9 @@ public final class ThemePrefs {
 
     /** Versione del sistema scelta per SystemUI ("" = automatica). */
     /** Stile delle card di Impostazioni su Android puro: "" = piene, "glass" = trasparenti, "border" = con bordo. */
-    /** Card senza bordo (scelta unica per tutte le app). */
-    public static boolean isCardsBorderless() { return sp().getBoolean("cards_borderless", false); }
-    public static void setCardsBorderless(boolean v) { sp().edit().putBoolean("cards_borderless", v).commit(); }
+    /** Stile delle card, scelta unica per tutte le app (vedi CardBorder). */
+    public static int getCardStyle() { return sp().getInt("card_style", 0); }
+    public static void setCardStyle(int v) { sp().edit().putInt("card_style", v).commit(); }
 
     public static String getSettingsCards() { return sp().getString("settings_cards", ""); }
     public static void setSettingsCards(String v) { sp().edit().putString("settings_cards", v == null ? "" : v).commit(); }
