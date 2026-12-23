@@ -408,7 +408,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView mSubAccent, mSubBg, mSubWifi, mSubSignal, mSubNav, mSubSettings;
     private View mSwitchCard, mSwitchSpacer, mIconPackCard, mIconPackSpacer;
     private android.widget.LinearLayout mRow3, mRow3b;
-    private View mBlurCard, mPinCard, mNotifCard, mWifiCard, mSignalCard, mSCardsCard, mClockColorCard, mSbColorCard, mBatPctCard, mNotifStyleRow, mPowerMenuCard, mDialogStyleRow, mRoundnessRow, mRoundCard;
+    private View mBlurCard, mPinCard, mNotifCard, mWifiCard, mSignalCard, mSCardsCard, mClockColorCard, mSbColorCard, mBatPctCard, mCardBorderCard, mNotifStyleRow, mPowerMenuCard, mDialogStyleRow, mRoundnessRow, mRoundCard;
     private TextView mSubPowerMenu;
     private TextView mSubBatPct;
     private TextView mSubNotifStyle, mSubToastStyle, mSubDialogStyle, mSubGradBorder, mSubCardBorder, mSubRoundness, mSubVolume, mSubNotifRadius;
@@ -498,6 +498,9 @@ public class MainActivity extends AppCompatActivity {
         ViewGroup catsParent = (ViewGroup) findViewById(R.id.cards_cats).getParent();
         catsParent.addView(clockRow, catsParent.indexOfChild(findViewById(R.id.cards_row6)) + 1, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         mClockColorRow = clockRow;
+        // bordo delle card: scelta unica per tutte le app (Theme e modulo), accanto a "% batteria"
+        mCardBorderCard = makeCard(R.string.card_cardborder, s, this::chooseCardBorder);
+        mSubCardBorder = s[0];
         // collegamento al modulo Oxydian (come il modulo ha quello al Theme), in fondo alla pagina Colori
         android.widget.LinearLayout r8 = new android.widget.LinearLayout(this);
         r8.setOrientation(android.widget.LinearLayout.HORIZONTAL);
@@ -631,18 +634,6 @@ public class MainActivity extends AppCompatActivity {
         mSwitchSpacer = new View(this);
         mSwitchSpacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
         r7.addView(mSwitchSpacer);
-        // bordo delle card: scelta unica per tutte le app (Theme e modulo), in una riga sopra "Riavvia interfaccia"
-        android.widget.LinearLayout r7b = new android.widget.LinearLayout(this);
-        r7b.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        ViewGroup r7p = (ViewGroup) r7.getParent();
-        r7p.addView(r7b, r7p.indexOfChild(r7), new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View borderCard = makeCard(R.string.card_cardborder, s, this::chooseCardBorder);
-        mSubCardBorder = s[0];
-        setCardHeight(borderCard, ViewGroup.LayoutParams.WRAP_CONTENT);
-        r7b.addView(borderCard);
-        View borderSpacer = new View(this);
-        borderSpacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
-        r7b.addView(borderSpacer);
         refreshCards();
     }
 
@@ -1268,7 +1259,7 @@ public class MainActivity extends AppCompatActivity {
      * Un solo colore per le icone della barra di stato: Wi-Fi e segnale (scritto nei loro overlay) e la batteria
      * (colori di SystemUI creati al volo). Poi si riavvia l'interfaccia per vederlo.
      */
-    /** Icone e orologio della barra di stato uno accanto all'altro, "% batteria" nella riga sotto. */
+    /** Icone e orologio della barra di stato uno accanto all'altro, "% batteria" e "Bordo delle card" nella riga sotto. */
     private void arrangeStatusRows(boolean pure) {
         if (mClockColorRow == null || mBatPctCard == null) return;
         if (mStatusRowsPure != null) return;
@@ -1285,6 +1276,8 @@ public class MainActivity extends AppCompatActivity {
         // l'altezza della riga sotto viene dalle card (con MATCH_PARENT e senza altro contenuto si schiaccia)
         setCardHeight(mBatPctCard, ViewGroup.LayoutParams.WRAP_CONTENT);
         mClockColorRow.addView(mBatPctCard);
+        setCardHeight(mCardBorderCard, ViewGroup.LayoutParams.MATCH_PARENT);
+        mClockColorRow.addView(mCardBorderCard);
         mClockColorRow.setVisibility(View.VISIBLE);
     }
 
