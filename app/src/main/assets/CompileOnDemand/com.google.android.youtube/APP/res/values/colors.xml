@@ -869,4 +869,10 @@
     <color name="yt_youtube_red">#ffff0000</color>
     <color name="yt_youtube_red_cairo">@*android:color/accent_material_dark</color>
     <color name="zoom_overlay_translucent_black">#4c000000</color>
+    <color name="yt_ref_color_constants_default_grey1">@*android:color/background_dark</color>
+    <color name="yt_ref_color_constants_default_grey5">@*android:color/background_dark</color>
+    <color name="yt_ref_color_constants_default_grey10">@*android:color/background_dark</color>
+    <color name="yt_ref_color_constants_colors_mainstage_grey1">@*android:color/background_dark</color>
+    <color name="yt_ref_color_constants_colors_mainstage_grey5">@*android:color/background_dark</color>
+    <color name="yt_ref_color_constants_colors_mainstage_grey10">@*android:color/background_dark</color>
 </resources>
