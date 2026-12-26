@@ -106,17 +106,23 @@ if [ -f "$MODDIR/fixedcolors.sh" ]; then
     # si riprova finche' i colori non risultano creati (all'avvio il sistema a volte non e' ancora pronto)
     # Android puro (niente OxygenOS): prima passata presto (12 s, al massimo 20 s di attesa del carico), cosi' l'accento torna subito;
     # OxygenOS: mai durante il PIN (la schermata si blocca): si aspetta lo sblocco (ce_available), poi circa un minuto
-    if [ -z "$(getprop ro.build.version.oplusrom)" ]; then DELAYS="12 20 40 60"; IDLEMAX=4
+    # OxygenOS: 10 s dopo lo sblocco e, al primo giro, senza aspettare il carico (dopo il PIN e' sempre alto): meno secondi di blu
+    if [ -z "$(getprop ro.build.version.oplusrom)" ]; then DELAYS="12 20 40 60"; IDLEMAX=4; FIRSTIDLE=4
     else
       until [ "$(getprop sys.user.0.ce_available)" = "true" ]; do sleep 2; done
-      DELAYS="40 30 60 90"; IDLEMAX=4
+      echo "fixedcolors: sbloccato, uptime $(cut -d' ' -f1 /proc/uptime)" >> "$LOG"
+      DELAYS="10 30 60 90"; IDLEMAX=4; FIRSTIDLE=0
     fi
+    idle=$FIRSTIDLE
     for t in $DELAYS; do
       sleep $t
       # gia' creati dal giro veloce (all'avvio): si salta il primo giro completo
       [ "$(cmd overlay list 2>/dev/null | grep -c "^\[x\] com.android.shell:oxyfix")" -ge 1 ] && break
-      wait_idle $IDLEMAX
+      wait_idle $idle
+      idle=$IDLEMAX
+      echo "fixedcolors: inizio, uptime $(cut -d' ' -f1 /proc/uptime)" >> "$LOG"
       sh "$MODDIR/fixedcolors.sh" >> "$LOG" 2>&1
+      echo "fixedcolors: fine, uptime $(cut -d' ' -f1 /proc/uptime)" >> "$LOG"
       n=$(cmd overlay list 2>/dev/null | grep -c "^\[x\] com.android.shell:oxyfix")
       [ "${n:-0}" -ge 1 ] && break
     done
