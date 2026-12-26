@@ -875,4 +875,9 @@
     <color name="yt_ref_color_constants_colors_mainstage_grey1">@*android:color/background_dark</color>
     <color name="yt_ref_color_constants_colors_mainstage_grey5">@*android:color/background_dark</color>
     <color name="yt_ref_color_constants_colors_mainstage_grey10">@*android:color/background_dark</color>
+    <color name="yt_ref_color_constants_red40">@*android:color/accent_material_dark</color>
+    <color name="yt_ref_color_constants_red50">@*android:color/accent_material_dark</color>
+    <color name="yt_ref_color_constants_expressive_red_red40">@*android:color/accent_material_dark</color>
+    <color name="yt_ref_color_constants_baseline_red_medium_red">@*android:color/accent_material_dark</color>
+    <color name="text_color_red_v2">@*android:color/accent_material_dark</color>
 </resources>
