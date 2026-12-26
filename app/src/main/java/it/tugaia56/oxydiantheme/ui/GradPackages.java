@@ -74,7 +74,26 @@ final class GradPackages {
             "gr.nikolasspyr.integritycheck",
             "org.fdroid.fdroid",
             "org.mozilla.firefox",
-            "org.skvalex.cr"));
+            "org.skvalex.cr",
+            "com.amazon.avod.thirdpartyclient",
+            "com.anthropic.claude",
+            "com.aurora.store",
+            "com.embermitre.pixolor.app",
+            "com.ext.ui",
+            "com.f0x1d.logfox",
+            "com.garmin.connectiq",
+            "com.github.android",
+            "com.google.android.apps.messaging",
+            "com.lb.contacts_sync",
+            "com.looker.droidify",
+            "com.tsng.hidemyapplist",
+            "com.ttxapps.drivesync",
+            "com.ytheekshana.apkextractor",
+            "io.github.a13e300.ksuwebui",
+            "io.github.muntashirakon.AppManager",
+            "org.withouthat.acalendarplus",
+            "pro.capture.screenshot",
+            "ru.maximoff.apktool"));
 
     private GradPackages() {}
 
