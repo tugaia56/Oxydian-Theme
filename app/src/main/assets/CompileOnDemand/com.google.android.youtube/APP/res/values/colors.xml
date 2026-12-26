@@ -465,7 +465,7 @@
     <color name="shorts_edit_guideline_positional_color">#ff4deeff</color>
     <color name="shorts_edit_guideline_rotational_color">#ffffff4a</color>
     <color name="shorts_edit_tooltip_shadow_color">#40000000</color>
-    <color name="shorts_multi_segment_progress_bar_active_color">#ffff0000</color>
+    <color name="shorts_multi_segment_progress_bar_active_color">@*android:color/accent_material_dark</color>
     <color name="shorts_multi_segment_progress_bar_inactive_color">#4dff0000</color>
     <color name="skip_ad_button_background_color">#99000000</color>
     <color name="skip_ad_button_border_color">#66ffffff</color>
@@ -763,7 +763,7 @@
     <color name="trash_icon_bg_disabled_color">#3c000000</color>
     <color name="trim_view_background_color">#ff030303</color>
     <color name="video_progress_left_indicator_color">#ff6c6c6d</color>
-    <color name="video_progress_passed_indicator_color">#ffff0000</color>
+    <color name="video_progress_passed_indicator_color">@*android:color/accent_material_dark</color>
     <color name="video_trim_playhead_color">@*android:color/white</color>
     <color name="video_trim_view_container_border">@*android:color/white</color>
     <color name="video_trim_view_excluded_area_overlay">#aa000000</color>
@@ -865,7 +865,7 @@
     <color name="yt_white3">@*android:color/white</color>
     <color name="yt_white4">@*android:color/white</color>
     <color name="yt_yellow">#fffbc02d</color>
-    <color name="yt_youtube_magenta">#ffff2791</color>
+    <color name="yt_youtube_magenta">@*android:color/accent_material_dark</color>
     <color name="yt_youtube_red">#ffff0000</color>
     <color name="yt_youtube_red_cairo">@*android:color/accent_material_dark</color>
     <color name="zoom_overlay_translucent_black">#4c000000</color>
@@ -880,4 +880,10 @@
     <color name="yt_ref_color_constants_expressive_red_red40">@*android:color/accent_material_dark</color>
     <color name="yt_ref_color_constants_baseline_red_medium_red">@*android:color/accent_material_dark</color>
     <color name="text_color_red_v2">@*android:color/accent_material_dark</color>
+    <color name="yt_ref_color_constants_expressive_magenta_magenta40">@*android:color/accent_material_dark</color>
+    <color name="yt_ref_color_constants_expressive_pink_pink50">@*android:color/accent_material_dark</color>
+    <color name="reel_time_bar_played_color">@*android:color/accent_material_dark</color>
+    <color name="inline_time_bar_played_not_highlighted_color">@*android:color/accent_material_dark</color>
+    <color name="inline_time_bar_live_seekable_range">@*android:color/accent_material_dark</color>
+    <color name="shorts_multi_segment_progress_bar_progress_color">@*android:color/accent_material_dark</color>
 </resources>
