@@ -887,4 +887,5 @@
     <color name="inline_time_bar_live_seekable_range">@*android:color/accent_material_dark</color>
     <color name="shorts_multi_segment_progress_bar_progress_color">@*android:color/accent_material_dark</color>
     <color name="yt_ref_color_constants_baseline_blue_light_blue">@*android:color/accent_material_dark</color>
+    <color name="yt_ref_color_constants_default_grey20">@*android:color/background_dark</color>
 </resources>
