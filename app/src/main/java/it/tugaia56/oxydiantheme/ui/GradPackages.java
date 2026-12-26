@@ -94,7 +94,8 @@ final class GradPackages {
             "org.withouthat.acalendarplus",
             "pro.capture.screenshot",
             "ru.maximoff.apktool",
-            "com.mobisystems.editor.office_registered"));
+            "com.mobisystems.editor.office_registered",
+            "it.tugaia56.oxydian"));
 
     private GradPackages() {}
 
