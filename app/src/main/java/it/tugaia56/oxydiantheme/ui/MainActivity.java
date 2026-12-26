@@ -388,6 +388,11 @@ public class MainActivity extends AppCompatActivity {
         setupCards();
         if (savedInstanceState == null) mTab = TAB_IDS[Math.max(0, Math.min(3, ThemePrefs.getDefaultTab()))];
         else mTab = savedInstanceState.getInt("tab", mTab);
+        // dal modulo Oxydian (bordo sfumato cambiato): pagina Overlay con i temi accesi gia' spuntati
+        if (savedInstanceState == null && getIntent().getBooleanExtra("oxy_rebuild", false)) {
+            mTab = R.id.nav_themes;
+            mPreselectActive = true;
+        }
         setupBottomNav();
         setupFab();
         if (savedInstanceState == null && ThemePrefs.isWelcomeOnStart()) findViewById(R.id.title).post(this::showWelcome);
@@ -1640,6 +1645,14 @@ public class MainActivity extends AppCompatActivity {
             new Handler(Looper.getMainLooper()).post(() -> {
                 mState.clear();
                 mState.putAll(st);
+                if (mPreselectActive && !mVisible.isEmpty()) {
+                    mPreselectActive = false;
+                    mSelected.clear();
+                    for (AppEntry e : mVisible) {
+                        Integer state = mState.get(e.name);
+                        if (state != null && state == ST_ACTIVE) mSelected.add(e.name);
+                    }
+                }
                 mList.getAdapter().notifyDataSetChanged();
             });
         }).start();
@@ -1856,6 +1869,9 @@ public class MainActivity extends AppCompatActivity {
                 .setMessage(getString(R.string.many_warning, mWarnCount))
                 .setPositiveButton(android.R.string.ok, null));
     }
+
+    /** Aperto dal modulo per rifare i temi: si spuntano quelli accesi appena si conosce il loro stato. */
+    private boolean mPreselectActive;
 
     /** Voci spuntate (solo per la prossima azione: si svuotano dopo Attiva / Disattiva / Rimuovi). */
     private final Set<String> mSelected = new HashSet<>();
