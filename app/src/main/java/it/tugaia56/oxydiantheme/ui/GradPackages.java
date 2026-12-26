@@ -93,7 +93,8 @@ final class GradPackages {
             "io.github.muntashirakon.AppManager",
             "org.withouthat.acalendarplus",
             "pro.capture.screenshot",
-            "ru.maximoff.apktool"));
+            "ru.maximoff.apktool",
+            "com.mobisystems.editor.office_registered"));
 
     private GradPackages() {}
 

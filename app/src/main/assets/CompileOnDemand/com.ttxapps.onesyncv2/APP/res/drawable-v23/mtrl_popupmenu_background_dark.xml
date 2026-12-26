@@ -5,7 +5,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14.0dip" />
-            <gradient android:startColor="@*android:color/accent_material_dark" android:endColor="@*android:color/accent_material_light" android:angle="45.0" />
+            <gradient android:type="linear" android:angle="@integer/oxy_grad_angle" android:startColor="@color/oxy_grad_c1" android:centerColor="@color/oxy_grad_c2" android:endColor="@color/oxy_grad_c3" />
         </shape>
     </item>
 <!-- secondo background visibile -->
