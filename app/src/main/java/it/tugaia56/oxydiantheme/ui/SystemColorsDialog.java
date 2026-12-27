@@ -184,14 +184,14 @@ final class SystemColorsDialog {
         refresh.run();
     }
 
-    /** Cursore 0-100% della trasparenza libera. */
+    /** Cursore della trasparenza libera: da 60% (sotto lo sfondo sembra nero) a 100%. */
     private static void transparencyDialog(Context ctx, Runnable chosen) {
         int pad = (int) (16 * ctx.getResources().getDisplayMetrics().density);
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(pad, 0, pad, 0);
         final int[] value = {ThemePrefs.getTransparency()};
-        slider(ctx, box, R.string.transp_amount, 0, 100, 1, value, false, 75);
+        slider(ctx, box, R.string.transp_amount, 60, 100, 1, value, false, 75);
         Dialogs.show(ctx, new MaterialAlertDialogBuilder(ctx)
                 .setTitle(R.string.transp_custom)
                 .setView(box)
