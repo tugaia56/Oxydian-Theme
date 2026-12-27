@@ -3,4 +3,4 @@ Grigi|Greys|Dark_Gray,Grey,Grey_Night,Light_Grey
 Ardesia|Slates|Dark_Steel,Night,Midnight_Slate,Blue_Gray
 Colorati freddi|Cool colours|Dark_Green,Green,Dark_Purple,Deep_Purple,Abyss_Blue,Dark_Blue
 Colorati caldi|Warm colours|Dark_Pink,Espresso,Chocolate,Mahogany,Burgundy,Bronze,Dark_Gold
-Trasparenti|Transparent|Transparency_Lower,Transparency_Medium,Transparency_Higher,Transparency_Crazy_Full
+Trasparenti|Transparent|Transparency_Lower,Transparency_Medium,Transparency_Higher,Transparency_Crazy_Full,Transparency_Custom

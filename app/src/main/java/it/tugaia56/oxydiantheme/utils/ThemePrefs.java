@@ -240,6 +240,9 @@ public final class ThemePrefs {
     public static void setAccSat(int v) { sp().edit().putInt("tweak_acc_sat", v).commit(); }
     public static int getBgSat() { return sp().getInt("tweak_bg_sat", 100); }
     public static void setBgSat(int v) { sp().edit().putInt("tweak_bg_sat", v).commit(); }
+    /** Sfondo "Trasparenza libera": percentuale di trasparenza. */
+    public static int getTransparency() { return sp().getInt("bg_transparency", 75); }
+    public static void setTransparency(int v) { sp().edit().putInt("bg_transparency", v).commit(); }
     public static int getBgLight() { return sp().getInt("tweak_bg_light", 0); }
     public static void setBgLight(int v) { sp().edit().putInt("tweak_bg_light", v).commit(); }
 

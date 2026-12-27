@@ -346,4 +346,10 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="cardborder_mid">Senza bordo, Medio</string>
     <string name="cardborder_light">Senza bordo, Chiaro</string>
     <string name="cardborder_apply">Premi Installa nella pagina Overlay per applicare</string>
+    <string name="transp_lower">Trasparenza bassa</string>
+    <string name="transp_medium">Trasparenza media</string>
+    <string name="transp_higher">Trasparenza alta</string>
+    <string name="transp_full">Trasparenza totale</string>
+    <string name="transp_custom">Trasparenza libera</string>
+    <string name="transp_amount">Trasparenza</string>
 </resources>

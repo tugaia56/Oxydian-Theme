@@ -33,7 +33,28 @@ final class SystemColorsDialog {
 
     interface Listener { void onSaved(int accentColor); }
 
+    /** Sfondo trasparente a scelta: non ha una cartella negli asset, il corpo si genera da Transparency_Medium. */
+    static final String TRANSPARENCY_CUSTOM = "Transparency_Custom";
+    private static final String[] TRANSPARENCIES = {"Transparency_Lower", "Transparency_Medium",
+            "Transparency_Higher", "Transparency_Crazy_Full", TRANSPARENCY_CUSTOM};
+
     private SystemColorsDialog() {}
+
+    /** Opacita' (0-255) del nero della trasparenza libera: 100% di trasparenza = 0. */
+    static int customAlpha() { return ((100 - ThemePrefs.getTransparency()) * 255 + 50) / 100; }
+
+    /** Nome tradotto di una trasparenza; per gli altri sfondi torna fallback. */
+    static String displayName(Context ctx, String name, String fallback) {
+        if (name == null) return fallback;
+        switch (name) {
+            case "Transparency_Lower": return ctx.getString(R.string.transp_lower);
+            case "Transparency_Medium": return ctx.getString(R.string.transp_medium);
+            case "Transparency_Higher": return ctx.getString(R.string.transp_higher);
+            case "Transparency_Crazy_Full": return ctx.getString(R.string.transp_full);
+            case TRANSPARENCY_CUSTOM: return ctx.getString(R.string.transp_custom) + " " + ThemePrefs.getTransparency() + "%";
+            default: return fallback;
+        }
+    }
 
     private static class Swatch {
         final String name;   // cartella negli asset ("" = predefinito)
@@ -62,6 +83,14 @@ final class SystemColorsDialog {
                 out.add(new Swatch(n, c));
             }
         } catch (Exception ignored) {}
+        if ("background".equals(group)) {
+            // trasparenze in fondo, dalla piu' scura alla totale, poi quella libera
+            for (String t : TRANSPARENCIES) {
+                Swatch found = TRANSPARENCY_CUSTOM.equals(t) ? new Swatch(t, 0xFF000000) : null;
+                for (Swatch sw : out) if (sw.name.equals(t)) found = sw;
+                if (found != null) { out.remove(found); out.add(found); }
+            }
+        }
         return out;
     }
 
@@ -116,7 +145,7 @@ final class SystemColorsDialog {
             if (s.name.isEmpty()) text = ctx.getString(R.string.options_default);
             else if (s.name.equals(OptionGroupsDialog.CUSTOM)) {
                 text = ctx.getString(R.string.opt_custom) + String.format(" #%06X", ThemePrefs.getCustomColor(key) & 0xFFFFFF);
-            } else text = s.name.replace('_', ' ');
+            } else text = displayName(ctx, s.name, s.name.replace('_', ' '));
             label.setText(text);
             row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -139,12 +168,38 @@ final class SystemColorsDialog {
                     });
                     return;
                 }
+                if (s.name.equals(TRANSPARENCY_CUSTOM)) {
+                    transparencyDialog(ctx, () -> {
+                        selection[idx] = TRANSPARENCY_CUSTOM;
+                        label.setText(displayName(ctx, s.name, s.name));
+                        refresh.run();
+                    });
+                    return;
+                }
                 selection[idx] = s.name;
                 refresh.run();
             });
             box.addView(row);
         }
         refresh.run();
+    }
+
+    /** Cursore 0-100% della trasparenza libera. */
+    private static void transparencyDialog(Context ctx, Runnable chosen) {
+        int pad = (int) (16 * ctx.getResources().getDisplayMetrics().density);
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, 0, pad, 0);
+        final int[] value = {ThemePrefs.getTransparency()};
+        slider(ctx, box, R.string.transp_amount, 0, 100, 1, value, false, 75);
+        Dialogs.show(ctx, new MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.transp_custom)
+                .setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dlg, w) -> {
+                    ThemePrefs.setTransparency(value[0]);
+                    chosen.run();
+                }));
     }
 
     /** Nome della cartella del preset corrispondente a un nome qualsiasi (maiuscole e spazi ignorati), o null. */
@@ -215,6 +270,11 @@ final class SystemColorsDialog {
             case "Transparency_Lower": return 0xD0;
             case "Transparency_Medium": return 0x8C;
             case "Transparency_Higher": return 0x46;
+            case TRANSPARENCY_CUSTOM: {
+                // stessi punti dei livelli fissi (#20 -> 46, #40 -> 8C, #60 -> D2), poi fino al nero pieno
+                int a = customAlpha();
+                return a <= 0x60 ? a * 35 / 16 : 0xD2 + (a - 0x60) * (0xFF - 0xD2) / (0xFF - 0x60);
+            }
             default: return 0x00;
         }
     }
@@ -230,6 +290,7 @@ final class SystemColorsDialog {
             case "Transparency_Lower": return 0x60;
             case "Transparency_Medium": return 0x40;
             case "Transparency_Higher": return 0x20;
+            case TRANSPARENCY_CUSTOM: return Math.max(0x10, customAlpha());
             default: return 0x10;
         }
     }

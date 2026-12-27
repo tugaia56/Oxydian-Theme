@@ -79,6 +79,10 @@ final class CustomPalette {
     static String baseBody(Context ctx, String group, String choice, int customColor) {
         if (OptionGroupsDialog.CUSTOM.equals(choice))
             return "accent".equals(group) ? accentBody(ctx, customColor) : backgroundBody(ctx, customColor);
+        if (SystemColorsDialog.TRANSPARENCY_CUSTOM.equals(choice))
+            // le quattro trasparenze differiscono solo per questo valore
+            return inner(read(ctx, BASE + "background/Transparency_Medium/res/values/type1b.xml"))
+                    .replace("#40000000", String.format("#%02x000000", SystemColorsDialog.customAlpha()));
         String file = "accent".equals(group) ? "type1a.xml" : "type1b.xml";
         return inner(read(ctx, BASE + group + "/" + choice + "/res/values/" + file));
     }

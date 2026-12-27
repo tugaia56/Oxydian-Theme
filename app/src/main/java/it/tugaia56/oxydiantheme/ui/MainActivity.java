@@ -1428,11 +1428,11 @@ public class MainActivity extends AppCompatActivity {
             String cur = w == 0 ? acc : bg;
             boolean inCat = false;
             for (ColorCategories.Cat cat : mCats.get(w)) if (cat.names.contains(cur)) { inCat = true; break; }
-            if (mSubCat[w] != null) mSubCat[w].setText(inCat ? pretty(cur) : getString(R.string.cat_categories, mCats.get(w).size()));
+            if (mSubCat[w] != null) mSubCat[w].setText(inCat ? SystemColorsDialog.displayName(this, cur, pretty(cur)) : getString(R.string.cat_categories, mCats.get(w).size()));
             if (mSubCat[w] != null) mSubCat[w].setTextColor(inCat ? ThemePrefs.accentColor() : getColor(R.color.text_dim));
         }
         mSubAccent.setText(acc.isEmpty() ? def : OptionGroupsDialog.CUSTOM.equals(acc) ? getString(R.string.opt_custom) : pretty(acc));
-        mSubBg.setText(bg.isEmpty() ? def : OptionGroupsDialog.CUSTOM.equals(bg) ? getString(R.string.opt_custom) : pretty(bg));
+        mSubBg.setText(bg.isEmpty() ? def : OptionGroupsDialog.CUSTOM.equals(bg) ? getString(R.string.opt_custom) : SystemColorsDialog.displayName(this, bg, pretty(bg)));
         Integer ca = SystemColorsDialog.currentAccent(this), cb = SystemColorsDialog.currentBg(this);
         setDot(mSubAccent, ca != null ? ca : ThemePrefs.DEFAULT_ACCENT);
         setDot(mSubBg, cb != null ? cb : 0xFF1B2029);
@@ -2056,6 +2056,7 @@ public class MainActivity extends AppCompatActivity {
             String c = ThemePrefs.getOption(key, g.id);
             sb.append('|').append(g.id).append('=').append(c);
             if (OptionGroupsDialog.CUSTOM.equals(c)) sb.append(String.format("#%08X", ThemePrefs.getCustomColor(key + "_" + g.id)));
+            if (SystemColorsDialog.TRANSPARENCY_CUSTOM.equals(c)) sb.append('@').append(ThemePrefs.getTransparency());
         }
         if (usesGrad(pkg)) sb.append("|grad=").append(String.join(",", gradValues(pkg))).append(GradBorder.isOn() ? "@" + GradBorder.overlayAngle() : "");
         if (usesPinKeys(pkg)) sb.append("|pk=v1");
@@ -2173,7 +2174,7 @@ public class MainActivity extends AppCompatActivity {
                 if (accTw) b = CustomPalette.tweakBody(b, ThemePrefs.getAccSat(), 0);
                 body.append(b);
             }
-            if (OptionGroupsDialog.CUSTOM.equals(bgSel) || bgTw) {
+            if (OptionGroupsDialog.CUSTOM.equals(bgSel) || SystemColorsDialog.TRANSPARENCY_CUSTOM.equals(bgSel) || bgTw) {
                 String b = CustomPalette.baseBody(ctx, "background", bgSel, ThemePrefs.getCustomColor(pkg + "_background"));
                 if (bgTw) {
                     b = CustomPalette.tweakBody(b, ThemePrefs.getBgSat(), ThemePrefs.getBgLight());

@@ -347,4 +347,10 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="cardborder_mid">No border, Medium</string>
     <string name="cardborder_light">No border, Light</string>
     <string name="cardborder_apply">Press Install on the Overlay page to apply</string>
+    <string name="transp_lower">Transparency Lower</string>
+    <string name="transp_medium">Transparency Medium</string>
+    <string name="transp_higher">Transparency Higher</string>
+    <string name="transp_full">Transparency Crazy Full</string>
+    <string name="transp_custom">Custom transparency</string>
+    <string name="transp_amount">Transparency</string>
 </resources>

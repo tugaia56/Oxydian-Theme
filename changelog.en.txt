@@ -1,3 +1,5 @@
 Changed:
 - Gmail: the selected mail uses the accent colour and the text is light grey
 - Sound Profile: new “Dark grey” choice for cards and side menu
+- Background: new “Custom transparency” with a slider
+- Colours page: the chosen colour names use the accent colour

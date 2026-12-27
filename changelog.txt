@@ -1,3 +1,5 @@
 Aggiornato:
 - Gmail: la mail selezionata usa il colore accento e il testo è grigio chiaro
 - Sound Profile: nuova scelta «Grigio scuro» per card e menu laterale
+- Sfondo: nuova «Trasparenza libera» con cursore, e nomi delle trasparenze in italiano
+- Pagina Colori: i nomi dei colori scelti sono nel colore accento

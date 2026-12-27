@@ -91,7 +91,7 @@ public class CategoriesActivity extends AppCompatActivity {
             sub.setTextColor(c.names.contains(cur) ? accent : getColor(R.color.text_dim));
             sub.setTextSize(14);
             sub.setPadding(0, (int) (4 * d), 0, 0);
-            sub.setText(c.names.contains(cur) ? prettyName(cur) : getString(R.string.cat_count, c.names.size()));
+            sub.setText(c.names.contains(cur) ? SystemColorsDialog.displayName(this, cur, prettyName(cur)) : getString(R.string.cat_count, c.names.size()));
             card.addView(t);
             card.addView(sub);
             card.setOnClickListener(v -> {
