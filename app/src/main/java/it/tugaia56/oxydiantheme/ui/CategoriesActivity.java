@@ -88,7 +88,7 @@ public class CategoriesActivity extends AppCompatActivity {
             t.setTextSize(17);
             t.setTypeface(null, Typeface.BOLD);
             TextView sub = new TextView(this);
-            sub.setTextColor(getColor(R.color.text_dim));
+            sub.setTextColor(c.names.contains(cur) ? accent : getColor(R.color.text_dim));
             sub.setTextSize(14);
             sub.setPadding(0, (int) (4 * d), 0, 0);
             sub.setText(c.names.contains(cur) ? prettyName(cur) : getString(R.string.cat_count, c.names.size()));

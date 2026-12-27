@@ -1429,6 +1429,7 @@ public class MainActivity extends AppCompatActivity {
             boolean inCat = false;
             for (ColorCategories.Cat cat : mCats.get(w)) if (cat.names.contains(cur)) { inCat = true; break; }
             if (mSubCat[w] != null) mSubCat[w].setText(inCat ? pretty(cur) : getString(R.string.cat_categories, mCats.get(w).size()));
+            if (mSubCat[w] != null) mSubCat[w].setTextColor(inCat ? ThemePrefs.accentColor() : getColor(R.color.text_dim));
         }
         mSubAccent.setText(acc.isEmpty() ? def : OptionGroupsDialog.CUSTOM.equals(acc) ? getString(R.string.opt_custom) : pretty(acc));
         mSubBg.setText(bg.isEmpty() ? def : OptionGroupsDialog.CUSTOM.equals(bg) ? getString(R.string.opt_custom) : pretty(bg));
