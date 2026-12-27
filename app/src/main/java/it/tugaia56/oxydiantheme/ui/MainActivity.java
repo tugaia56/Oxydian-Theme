@@ -1435,6 +1435,8 @@ public class MainActivity extends AppCompatActivity {
         Integer ca = SystemColorsDialog.currentAccent(this), cb = SystemColorsDialog.currentBg(this);
         setDot(mSubAccent, ca != null ? ca : ThemePrefs.DEFAULT_ACCENT);
         setDot(mSubBg, cb != null ? cb : 0xFF1B2029);
+        mSubAccent.setTextColor(ThemePrefs.accentColor());
+        mSubBg.setTextColor(ThemePrefs.accentColor());
         String w = ThemePrefs.getStyle("WIFI1"), sg = ThemePrefs.getStyle("SIG1");
         mSubWifi.setText(w.isEmpty() ? def : pretty(w));
         mSubSignal.setText(sg.isEmpty() ? def : pretty(sg));
