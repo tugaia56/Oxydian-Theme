@@ -1,5 +1,13 @@
+Aggiunto:
+- Sfondo: «Trasparenza libera» con cursore (dal 60% al 100%), e nomi delle trasparenze in italiano
+- Bordo delle card: una scelta sola per tutte le app (con bordo, oppure senza bordo scuro, medio o chiaro)
+- Sound Profile: scelte «Come lo sfondo» e «Grigio scuro» per card e menu laterale
 Aggiornato:
+- YouTube e YT Music: sfondo, pallini delle notifiche, barra del player, link, finestre e icone in basso seguono il Theme
+- Bordi di menu e finestre: seguono il bordo sfumato in 47 app
 - Gmail: la mail selezionata usa il colore accento e il testo è grigio chiaro
-- Sound Profile: nuova scelta «Grigio scuro» per card e menu laterale
-- Sfondo: nuova «Trasparenza libera» con cursore, e nomi delle trasparenze in italiano
 - Pagina Colori: i nomi dei colori scelti sono nel colore accento
+- MicroG: card con bordo sullo sfondo del Theme
+- Tolti i colori di prova rimasti in 16 app
+- OxygenOS: dopo il riavvio lo sfondo blu dura molto meno
+- La finestra dei colori del modulo Oxydian segue il Theme

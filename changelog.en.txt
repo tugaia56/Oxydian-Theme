@@ -1,5 +1,13 @@
+Added:
+- Background: "Custom transparency" with a slider (60% to 100%)
+- Card border: one choice for every app (bordered, or borderless dark, medium or light)
+- Sound Profile: "Same as background" and "Dark grey" choices for cards and side menu
 Changed:
+- YouTube and YT Music: background, notification badges, player bar, links, dialogs and bottom icons follow the Theme
+- Menu and dialog borders follow the gradient border in 47 apps
 - Gmail: the selected mail uses the accent colour and the text is light grey
-- Sound Profile: new “Dark grey” choice for cards and side menu
-- Background: new “Custom transparency” with a slider
 - Colours page: the chosen colour names use the accent colour
+- MicroG: bordered cards on the Theme background
+- Leftover test colours removed from 16 apps
+- OxygenOS: the blue background after a reboot lasts much less
+- The colour picker window of the Oxydian module follows the Theme
