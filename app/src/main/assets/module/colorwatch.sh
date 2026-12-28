@@ -1,8 +1,8 @@
 #!/system/bin/sh
 # Oxydian Theme - controllo dei colori di sistema (Android 16/17 e OxygenOS)
 # Quando SystemUI riparte (anche per un crash) il sistema rifa' i suoi colori automatici (neutral/accent/dynamic) e li mette
-# in cima, sopra quelli scelti nel Theme: l'accento sparisce dai tasti rapidi, dal chip di Telefono ecc. Qui si controlla solo quando
-# cambia il processo di SystemUI e, se serve, si rimettono i colori del Theme davanti (spegne e riaccende i suoi colori: solo cosi' tornano in cima).
+# in cima, sopra quelli scelti nel Theme: l'accento sparisce dai tasti rapidi, dal chip di Telefono ecc. Qui si controlla quando
+# cambia il processo di SystemUI (e ogni tanto, vedi sotto) e, se serve, si rimettono i colori del Theme davanti (spegne e riaccende i suoi colori: solo cosi' tornano in cima).
 #  - Android puro: gli overlay "oxyfix" li rifa' fixedcolors.sh.
 #  - OxygenOS: bastano il tema di sistema del Theme (DS_SYS) e gli "oxyfix" (una quindicina di overlay, 2 secondi). Gli ObsidianComponent*
 #    (decine) NON si toccano: riaccenderli tutti blocca SystemUI e puo' innescare un ciclo di riavvii.
@@ -43,6 +43,31 @@ if [ -z "$OPLUS" ] && [ -f "$MODDIR/fixedcolors.sh" ]; then
         sh "$MODDIR/fixedcolors.sh" >> "$LOG" 2>&1
         lastfix=$(date +%s)
       fi
+    done
+  ) &
+fi
+
+# OxygenOS: il sistema rifa' i suoi colori anche senza riavviare SystemUI (per es. usando l'editor della schermata di blocco):
+# si controlla ogni 10 secondi (sleep non sveglia il telefono). Se dopo 3 riparazioni di fila i colori restano coperti si smette,
+# finche' non tornano a posto da soli, per non ridisegnare le app all'infinito.
+oos_covered() {
+  sys_in_front && return 0
+  l=$(cmd overlay list --user 0 android 2>/dev/null | grep '^\[x\]')
+  dsn=$(echo "$l" | grep -n 'OxydianThemeComponentDS_SYS' | head -1 | cut -d: -f1)
+  sun=$(echo "$l" | grep -n 'com.android.systemui:dynamic' | head -1 | cut -d: -f1)
+  [ -n "$dsn" ] && [ -n "$sun" ] && [ "$dsn" -lt "$sun" ]
+}
+if [ -n "$OPLUS" ]; then
+  (
+    tries=0
+    while true; do
+      sleep 10
+      if ! oos_covered; then tries=0; continue; fi
+      [ $tries -ge 3 ] && continue
+      tries=$((tries+1))
+      echo "colorwatch: controllo periodico, colori del sistema sopra quelli del Theme, li rimetto $(date)" >> "$LOG"
+      repair_oos >> "$LOG" 2>&1
+      sleep 20
     done
   ) &
 fi
