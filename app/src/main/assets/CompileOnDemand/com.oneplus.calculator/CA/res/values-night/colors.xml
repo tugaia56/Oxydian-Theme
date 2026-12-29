@@ -759,6 +759,6 @@
     <color name="window_splash_screen_animated_icon">#00000000</color>
     <color name="window_splash_screen_background">@*android:color/background_dark</color>
     <color name="calculator_home_bg">@*android:color/background_dark</color>
-    <color name="calculator_key_face_solid">@*android:color/background_dark</color>
-    <color name="calculator_key_face_func_solid">@*android:color/background_dark</color>
+    <color name="calculator_key_face_solid">@*android:color/button_material_dark</color>
+    <color name="calculator_key_face_func_solid">@*android:color/system_secondary_container_dark</color>
 </resources>
