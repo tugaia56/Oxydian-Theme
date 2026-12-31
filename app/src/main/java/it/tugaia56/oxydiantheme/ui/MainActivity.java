@@ -1857,6 +1857,7 @@ public class MainActivity extends AppCompatActivity {
         for (AppEntry e : mApps) if (!(e.ds && SystemColorsDialog.PKG.equals(e.pkg)) && !isHiddenSysUi(e)) mVisible.add(e);
         mList.getAdapter().notifyDataSetChanged();
         updateNotice();
+        mList.post(this::checkRomChanged);   // dopo che la finestra e' pronta
     }
 
     private void updateNotice() {
@@ -3001,8 +3002,38 @@ public class MainActivity extends AppCompatActivity {
 
     static long updatedTime(Context ctx) {
         try {
-            return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).getLongVersionCode() * 1000L + ASSET_REV;
+            long theme = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).getLongVersionCode() * 1000L + ASSET_REV;
+            // anche la build del sistema: dopo un aggiornamento i colori privati del framework cambiano numero e i temi gia'
+            // costruiti puntano a colori sbagliati (card bianche), quindi vanno rifatti
+            return theme * 4_000_000_000L + (romKey().hashCode() & 0x7FFFFFFF);
         } catch (Exception ignored) { return 0; }
+    }
+
+    static String romKey() {
+        return android.os.Build.DISPLAY + "|" + android.os.Build.VERSION.INCREMENTAL;
+    }
+
+    private static boolean sRomAsked;
+
+    /** Il sistema e' stato aggiornato da quando si sono costruiti i temi: si chiede di rifare quelli accesi. */
+    private void checkRomChanged() {
+        if (sRomAsked || mBusy || SystemVariant.needsDetect()) return;
+        final String now = romKey(), saved = ThemePrefs.getRomKey();
+        final List<AppEntry> active = new ArrayList<>();
+        for (AppEntry e : mApps) if (e.enabled) active.add(e);
+        if (saved.isEmpty() || saved.equals(now) || active.isEmpty()) {
+            if (!saved.equals(now)) ThemePrefs.setRomKey(now);
+            return;
+        }
+        sRomAsked = true;
+        Dialogs.show(this, new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.rom_changed_title)
+                .setMessage(R.string.rom_changed_message)
+                .setNegativeButton(R.string.rom_changed_later, null)
+                .setPositiveButton(R.string.rom_changed_now, (d, w) -> {
+                    ThemePrefs.setRomKey(now);
+                    runAction(active, ACT_ACTIVATE);
+                }));
     }
 
     /**

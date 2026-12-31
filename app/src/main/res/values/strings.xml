@@ -353,4 +353,8 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="transp_full">Transparency Crazy Full</string>
     <string name="transp_custom">Custom transparency</string>
     <string name="transp_amount">Transparency</string>
+    <string name="rom_changed_title">System updated</string>
+    <string name="rom_changed_message">Your themes must be rebuilt, or some colours will be wrong. It takes a few minutes.</string>
+    <string name="rom_changed_now">Rebuild now</string>
+    <string name="rom_changed_later">Later</string>
 </resources>

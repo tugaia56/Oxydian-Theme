@@ -280,6 +280,11 @@ public final class ThemePrefs {
     public static void setNavSize(int dp) { sp().edit().putInt("nav_icon_size_dp", dp).commit(); }
 
     /** Da cosa dipende un tema (bit 0 = accento, bit 1 = sfondo), salvato per versione del Theme: -1 = non noto. */
+    /** Build del sistema con cui sono stati costruiti i temi (vuoto = mai registrata). */
+    public static String getRomKey() { return sp().getString("rom_key", ""); }
+
+    public static void setRomKey(String key) { sp().edit().putString("rom_key", key).commit(); }
+
     public static int getDependence(String key, long version) { return sp().getInt("dep_" + version + "_" + key, -1); }
 
     public static void setDependence(String key, long version, int v) { sp().edit().putInt("dep_" + version + "_" + key, v).apply(); }
