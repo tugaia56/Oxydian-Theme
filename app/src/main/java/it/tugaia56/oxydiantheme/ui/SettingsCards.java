@@ -41,6 +41,22 @@ final class SettingsCards {
         return ThemeCompiler.namedPackage(OVERLAY_NAME);
     }
 
+    /**
+     * Versione del bordo da costruire. Il disegno punta a colori privati del framework: dopo un aggiornamento del sistema
+     * i loro numeri cambiano (card bianche) e updatedTime, che comprende la build, fa rifare l'overlay.
+     */
+    static String signature(Context ctx) {
+        return ThemePrefs.getSettingsCards() + ":" + MainActivity.updatedTime(ctx) + ":" + MainActivity.assetHash("com.android.settings");
+    }
+
+    /** Compila l'overlay del bordo nello stile scelto (dentro un batch gia' aperto). Vero se fallisce. */
+    static boolean build(Context ctx) throws Exception {
+        boolean failed = ThemeCompiler.buildNamedInBatch("com.android.settings",
+                GLASS_BORDER.equals(ThemePrefs.getSettingsCards()) ? ASSET_DIR_GLASS : ASSET_DIR, OVERLAY_NAME);
+        if (!failed) ThemePrefs.setStyleBuilt(OVERLAY_NAME, signature(ctx));
+        return failed;
+    }
+
     /** Stili con l'overlay del bordo (DS_SSTB). */
     static boolean usesBorder(String mode) { return BORDER.equals(mode) || GLASS_BORDER.equals(mode); }
 
@@ -166,7 +182,7 @@ final class SettingsCards {
             try {
                 ThemeCompiler.beginBatch();
                 boolean registeredBefore = registered(pkg);
-                boolean failed = ThemeCompiler.buildNamedInBatch("com.android.settings", GLASS_BORDER.equals(mode) ? ASSET_DIR_GLASS : ASSET_DIR, OVERLAY_NAME);
+                boolean failed = build(app);
                 if (!failed) {
                     Shell.cmd("grep -qx '" + pkg + "' " + list + " 2>/dev/null || echo '" + pkg + "' >> " + list).exec();
                     if (registeredBefore) {

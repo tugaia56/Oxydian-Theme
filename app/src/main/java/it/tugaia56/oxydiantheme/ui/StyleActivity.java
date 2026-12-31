@@ -730,6 +730,18 @@ public class StyleActivity extends AppCompatActivity {
                     android.util.Log.e("OxyTheme", "style " + slot + " rebuild failed", t);
                 }
             }
+            // il bordo delle card di Impostazioni (Android puro) non e' fra gli stili qui sopra: va rifatto anche lui
+            String cards = ThemeCompiler.namedPackage(SettingsCards.OVERLAY_NAME);
+            if (SettingsCards.usesBorder(ThemePrefs.getSettingsCards()) && before.get(cards) != null
+                    && !SettingsCards.signature(ctx).equals(ThemePrefs.getStyleBuilt(SettingsCards.OVERLAY_NAME))) {
+                if (!batchOpen) { ThemeCompiler.beginBatch(); batchOpen = true; }
+                it.tugaia56.oxydiantheme.utils.OxyLog.log("rebuildStale: build settings cards");
+                try {
+                    if (!SettingsCards.build(ctx) && "[x]".equals(before.get(cards))) refresh.add(cards);
+                } catch (Throwable t) {
+                    android.util.Log.e("OxyTheme", "settings cards rebuild failed", t);
+                }
+            }
         } catch (Throwable ignored) {
         } finally {
             it.tugaia56.oxydiantheme.utils.OxyLog.log("rebuildStale: endBatch refresh=" + refresh.size());
