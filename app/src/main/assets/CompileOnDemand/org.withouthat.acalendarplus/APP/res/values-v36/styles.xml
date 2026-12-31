@@ -37,7 +37,6 @@
         <item name="*org.withouthat.acalendarplus:colorTitle">@*org.withouthat.acalendarplus:color/md_white_1000</item>
         <item name="*org.withouthat.acalendarplus:dialogCornerRadius">16dp</item>
         <item name="*org.withouthat.acalendarplus:dividerDay">#ff799eb5</item>
-        <item name="*org.withouthat.acalendarplus:googleAttribution">@*org.withouthat.acalendarplus:drawable/places_powered_by_google_light</item>
         <item name="*org.withouthat.acalendarplus:material_drawer_selected">@*android:color/background_floating_material_dark</item>
         <item name="*org.withouthat.acalendarplus:material_drawer_selected_text">@*org.withouthat.acalendarplus:color/acalendarBlue</item>
         <item name="*org.withouthat.acalendarplus:popupMenuStyle">@*org.withouthat.acalendarplus:style/PopupMenu</item>
