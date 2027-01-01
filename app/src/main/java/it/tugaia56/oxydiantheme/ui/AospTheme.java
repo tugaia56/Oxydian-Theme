@@ -139,6 +139,13 @@ public final class AospTheme {
             else if (OptionGroupsDialog.CUSTOM.equals(kb)) keyBg = 0xFF000000 | (ThemePrefs.getCustomColor("com.android.systemui_pinkeybg") & 0xFFFFFF);
             m.put("system_surface_effect_1_dark", keyBg);
         }
+        // le app a colori dinamici (es. Android Auto) usano come sfondo i "neutri" scuri di sistema: senza questi restano blu/viola
+        // (stessa corrispondenza dell'overlay "Sfondo" di android, che pero' sta sotto ai colori automatici del sistema)
+        if (bg != null) {
+            for (String n : new String[]{"system_neutral1_800", "system_neutral1_900", "system_neutral2_800", "system_neutral2_900"}) {
+                m.put(n, 0xFF000000 | bg);
+            }
+        }
         // Stile del volume: il fondo delle barre del volume (Compose) usa questi due ruoli di superficie; con uno stile scelto
         // prendono background_leanback_dark (#3e424d), un po' piu' chiaro del solito
         String vtrack = ThemePrefs.getOption(SystemColorsDialog.PKG, "volumetrack");
