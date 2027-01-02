@@ -357,4 +357,11 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="rom_changed_message">Your themes must be rebuilt, or some colours will be wrong. It takes a few minutes.</string>
     <string name="rom_changed_now">Rebuild now</string>
     <string name="rom_changed_later">Later</string>
+    <string name="video_wallpaper">Video wallpaper</string>
+    <string name="video_wallpaper_message">Choose a video for your Home screen. It plays only while you can see the Home screen.\n\nOn the next screen choose the Home screen only.</string>
+    <string name="video_wallpaper_pick">Choose video</string>
+    <string name="video_wallpaper_remove">Remove</string>
+    <string name="video_wallpaper_changed">Video changed</string>
+    <string name="video_wallpaper_removed">Previous wallpaper restored</string>
+    <string name="video_wallpaper_error">This video could not be used</string>
 </resources>

@@ -639,6 +639,16 @@ public class MainActivity extends AppCompatActivity {
         mSwitchSpacer = new View(this);
         mSwitchSpacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
         r7.addView(mSwitchSpacer);
+        // Sfondo video: riga a parte, con un posto libero per tenere la card a meta' larghezza
+        android.widget.LinearLayout r9 = new android.widget.LinearLayout(this);
+        r9.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        ((ViewGroup) r7.getParent()).addView(r9, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        r9.addView(makeCard(R.string.video_wallpaper, s, () -> VideoWallpaperDialog.show(this,
+                () -> mVideoPick.launch(new String[]{"video/*"}), this::refreshCards)));
+        mSubVideo = s[0];
+        View r9Spacer = new View(this);
+        r9Spacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
+        r9.addView(r9Spacer);
         refreshCards();
     }
 
@@ -654,7 +664,12 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int[] TAB_IDS = {R.id.nav_themes, R.id.nav_colors, R.id.nav_icons, R.id.nav_info};
 
-    private TextView mSubVariant;
+    private TextView mSubVariant, mSubVideo;
+
+    private final androidx.activity.result.ActivityResultLauncher<String[]> mVideoPick =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) VideoWallpaperDialog.onPicked(this, uri, this::refreshCards);
+            });
 
     /** Versione del sistema per cui compilare SystemUI. */
     private void variantDialog() {
@@ -1557,6 +1572,11 @@ public class MainActivity extends AppCompatActivity {
         if (mBackupRowsRefresh != null) mBackupRowsRefresh.run();
         if (mSubTasker != null)
             mSubTasker.setText(ThemePrefs.isTaskerEnabled() ? R.string.state_on_simple : R.string.state_off);
+        if (mSubVideo != null) {
+            boolean video = VideoWallpaperDialog.active(this);
+            mSubVideo.setText(video ? R.string.state_on_simple : R.string.state_off);
+            mSubVideo.setTextColor(video ? ThemePrefs.accentColor() : getColor(R.color.text_dim));
+        }
         if (mSubDefaultTab != null) {
             String[] names = {getString(R.string.tab_themes), getString(R.string.tab_colors), getString(R.string.tab_icons), getString(R.string.tab_info)};
             mSubDefaultTab.setText(names[Math.max(0, Math.min(3, ThemePrefs.getDefaultTab()))]);

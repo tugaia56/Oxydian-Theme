@@ -356,4 +356,11 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="rom_changed_message">I temi vanno rifatti, altrimenti alcuni colori saranno sbagliati. Ci vuole qualche minuto.</string>
     <string name="rom_changed_now">Rifai adesso</string>
     <string name="rom_changed_later">Più tardi</string>
+    <string name="video_wallpaper">Sfondo video</string>
+    <string name="video_wallpaper_message">Scegli un video per la Home. Si muove solo quando vedi la Home.\n\nNella schermata dopo scegli solo la Home.</string>
+    <string name="video_wallpaper_pick">Scegli video</string>
+    <string name="video_wallpaper_remove">Togli</string>
+    <string name="video_wallpaper_changed">Video cambiato</string>
+    <string name="video_wallpaper_removed">Sfondo di prima rimesso</string>
+    <string name="video_wallpaper_error">Non riesco a usare questo video</string>
 </resources>
