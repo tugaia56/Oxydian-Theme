@@ -627,8 +627,8 @@ public class AnimaActivity extends AppCompatActivity {
 
     private void toHome() {
         if (mBusy) return;
-        if (mScene == null || mScene.isEmpty()) {
-            Toast.makeText(this, mScene == null ? R.string.anima_no_photo : R.string.anima_empty, Toast.LENGTH_LONG).show();
+        if (mScene == null) {   // senza movimenti va bene: si mette la foto ferma
+            Toast.makeText(this, R.string.anima_no_photo, Toast.LENGTH_LONG).show();
             return;
         }
         VideoWallpaperDialog.askPlace(this, R.string.video_where, this::export);

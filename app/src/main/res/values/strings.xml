@@ -383,7 +383,6 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_no_photo">Choose a photo to begin</string>
     <string name="anima_working">Preparing the video</string>
     <string name="anima_working_msg">This can take a minute. Do not close.</string>
-    <string name="anima_empty">Add a movement, a light or an effect first</string>
     <string name="anima_max">No more can be added</string>
     <string name="anima_photo_error">This photo could not be used</string>
     <string name="anima_preview_exit">Tap to go back</string>

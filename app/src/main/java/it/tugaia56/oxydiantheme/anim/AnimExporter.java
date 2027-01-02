@@ -80,7 +80,7 @@ public final class AnimExporter {
             renderer.setPhoto(photo);
             GLES20.glViewport(0, 0, width, height);
 
-            int frames = scene.loopSeconds() * FPS;
+            int frames = (scene.isEmpty() ? 1 : scene.loopSeconds()) * FPS;   // foto ferma: basta un secondo
             for (int i = 0; i < frames; i++) {
                 drain(false);
                 renderer.draw(scene, i / (float) frames);
