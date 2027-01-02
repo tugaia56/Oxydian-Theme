@@ -1,5 +1,6 @@
 package it.tugaia56.oxydiantheme.ui;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
@@ -538,7 +539,7 @@ public class AnimaActivity extends AppCompatActivity {
                 }
                 if (photo == null) {
                     File home = VideoWallpaperService.previousFile(this);
-                    if (home.length() == 0) VideoWallpaperDialog.keepPrevious(this);
+                    if (home.length() == 0) VideoWallpaperDialog.keepPrevious(this, VideoWallpaperDialog.HOME);
                     if (home.length() > 0) {
                         photo = cover(ImageDecoder.createSource(home), size);
                         savePhoto(photo);
@@ -630,31 +631,37 @@ public class AnimaActivity extends AppCompatActivity {
             Toast.makeText(this, mScene == null ? R.string.anima_no_photo : R.string.anima_empty, Toast.LENGTH_LONG).show();
             return;
         }
+        VideoWallpaperDialog.askPlace(this, R.string.video_where, this::export);
+    }
+
+    /** Prepara il video e lo mette nei posti scelti. */
+    private void export(int places) {
+        if (mBusy || mScene == null) return;
         mBusy = true;
         saveScene();
-        final boolean was = VideoWallpaperDialog.active(this);
         final Dialogs.Busy busy = Dialogs.showBusy(this, R.string.anima_working, R.string.anima_working_msg);
         final AnimScene scene = mScene;
         final Bitmap photo = mPhoto;
         mGl.onPause();   // la scheda grafica serve al video
         new Thread(() -> {
             boolean ok = false;
-            File target = VideoWallpaperService.videoFile(this);
-            File tmp = new File(target.getPath() + ".tmp");
+            ComponentName pending = null;
+            File tmp = new File(getFilesDir(), "anima_video.tmp");
             try {
                 AnimExporter.export(photo, scene, tmp, percent -> busy.update(percent + "%"));
-                ok = tmp.length() > 0 && tmp.renameTo(target);
-                if (ok && !was) VideoWallpaperDialog.keepPrevious(this);
+                ok = tmp.length() > 0;
+                if (ok) pending = VideoWallpaperDialog.apply(this, tmp, places);
             } catch (Throwable t) {
                 Log.w("OxyTheme", "anima video: " + t);
-                tmp.delete();
             }
+            tmp.delete();
             final boolean done = ok;
+            final ComponentName left = pending;
             runOnUiThread(() -> {
                 mBusy = false;
                 busy.dismissNow();
                 mGl.onResume();
-                VideoWallpaperDialog.deliver(this, done, was, () -> {});
+                VideoWallpaperDialog.deliver(this, done, left, () -> {});
             });
         }).start();
     }

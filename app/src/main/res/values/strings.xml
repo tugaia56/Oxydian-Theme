@@ -358,10 +358,10 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="rom_changed_now">Rebuild now</string>
     <string name="rom_changed_later">Later</string>
     <string name="video_wallpaper">Video wallpaper</string>
-    <string name="video_wallpaper_message">Sets a video as the Home wallpaper. It moves only while the Home screen is visible. A wide video scrolls with the pages.\n\n• <b>Choose video:</b> use a video you already have\n• <b>Animate photo:</b> make the video from a photo\n• <b>Save video:</b> copies it to the Gallery\n• <b>Remove:</b> puts the previous wallpaper back\n\nThe first time, on the next screen, pick Home only.</string>
+    <string name="video_wallpaper_message">Sets a video as the wallpaper of the Home screen, the lock screen or both. It moves only while you see it. On Home, a wide video scrolls with the pages.\n\n• <b>Choose video:</b> use a video you already have\n• <b>Animate photo:</b> make the video from a photo\n• <b>Save video:</b> copies it to the Gallery\n• <b>Remove:</b> puts the previous wallpaper back</string>
     <string name="video_wallpaper_pick">Choose video</string>
     <string name="video_wallpaper_remove">Remove</string>
-    <string name="video_wallpaper_changed">Video changed</string>
+    <string name="video_wallpaper_changed">Video set</string>
     <string name="video_wallpaper_removed">Previous wallpaper restored</string>
     <string name="video_wallpaper_error">This video could not be used</string>
     <string name="anima_title">Animate photo</string>
@@ -379,7 +379,7 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_speed">Speed</string>
     <string name="anima_undo">Undo</string>
     <string name="anima_preview">Preview</string>
-    <string name="anima_home">To Home</string>
+    <string name="anima_home">Apply</string>
     <string name="anima_no_photo">Choose a photo to begin</string>
     <string name="anima_working">Preparing the video</string>
     <string name="anima_working_msg">This can take a minute. Do not close.</string>
@@ -405,4 +405,10 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_fx_rain">Rain</string>
     <string name="anima_fx_vintage">Vintage</string>
     <string name="anima_fx_stars">Shooting stars</string>
+    <string name="video_where">Where do you want the video?</string>
+    <string name="video_where_remove">Where do you want to remove it?</string>
+    <string name="video_home">Home screen</string>
+    <string name="video_lock">Lock screen</string>
+    <string name="video_both">Both</string>
+    <string name="video_lock_label">Video wallpaper (lock)</string>
 </resources>

@@ -56,6 +56,19 @@
                 android:resource="@xml/video_wallpaper" />
         </service>
 
+        <service
+            android:name=".utils.VideoLockWallpaperService"
+            android:exported="true"
+            android:label="@string/video_lock_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/video_wallpaper" />
+        </service>
+
         <receiver
             android:name=".ui.TaskerReceiver"
             android:exported="true">

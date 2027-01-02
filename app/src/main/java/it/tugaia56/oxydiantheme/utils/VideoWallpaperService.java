@@ -13,8 +13,9 @@ import android.view.SurfaceHolder;
 import java.io.File;
 
 /**
- * Sfondo della Home fatto da un video in ripetizione, senza audio. Gira solo quando lo si vede. Un video piu' largo dello
- * schermo scorre con le pagine della Home: la parte da mostrare la disegna {@link VideoScroller}.
+ * Sfondo fatto da un video in ripetizione, senza audio. Gira solo quando lo si vede. Un video piu' largo dello schermo
+ * scorre con le pagine della Home: la parte da mostrare la disegna {@link VideoScroller}. Questo e' quello della Home;
+ * quello del blocco e' {@link VideoLockWallpaperService}.
  */
 public class VideoWallpaperService extends WallpaperService {
 
@@ -25,6 +26,26 @@ public class VideoWallpaperService extends WallpaperService {
     /** Copia dello sfondo fisso che c'era prima: serve per "Togli" e per non far cambiare i colori di sistema. */
     public static File previousFile(Context c) {
         return new File(c.getFilesDir(), "sfondo_prima.jpg");
+    }
+
+    public static File lockVideoFile(Context c) {
+        return new File(c.getFilesDir(), "sfondo_blocco.mp4");
+    }
+
+    public static File lockPreviousFile(Context c) {
+        return new File(c.getFilesDir(), "sfondo_blocco_prima.jpg");
+    }
+
+    File video() {
+        return videoFile(this);
+    }
+
+    File previous() {
+        return previousFile(this);
+    }
+
+    boolean scrolls() {
+        return true;
     }
 
     @Override
@@ -47,6 +68,7 @@ public class VideoWallpaperService extends WallpaperService {
 
         @Override
         public void onOffsetsChanged(float xOffset, float yOffset, float xStep, float yStep, int xPixels, int yPixels) {
+            if (!scrolls()) return;
             mOffset = xOffset;
             if (mScreen != null) mScreen.setOffset(xOffset);
         }
@@ -57,7 +79,7 @@ public class VideoWallpaperService extends WallpaperService {
             try {
                 if (!visible) {
                     if (mPlayer != null) mPlayer.pause();
-                } else if (mPlayer == null || videoFile(VideoWallpaperService.this).lastModified() != mStamp) {
+                } else if (mPlayer == null || video().lastModified() != mStamp) {
                     open();   // anche quando l'utente ha scelto un altro video
                 } else {
                     mPlayer.start();
@@ -70,7 +92,7 @@ public class VideoWallpaperService extends WallpaperService {
 
         private void open() {
             release();
-            File f = videoFile(VideoWallpaperService.this);
+            File f = video();
             SurfaceHolder holder = getSurfaceHolder();
             if (!f.isFile() || holder.getSurface() == null || !holder.getSurface().isValid()) return;
             try {
@@ -121,7 +143,7 @@ public class VideoWallpaperService extends WallpaperService {
 
         @Override
         public WallpaperColors onComputeColors() {
-            File f = previousFile(VideoWallpaperService.this);
+            File f = previous();
             if (!f.isFile() || f.length() == 0) return null;
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inSampleSize = 4;
