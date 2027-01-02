@@ -364,7 +364,6 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="video_wallpaper_removed">Sfondo di prima rimesso</string>
     <string name="video_wallpaper_error">Non riesco a usare questo video</string>
     <string name="anima_title">Anima foto</string>
-    <string name="anima_card_sub">Gira, Scorre, Luci</string>
     <string name="anima_pick">Scegli foto</string>
     <string name="anima_spin">Gira</string>
     <string name="anima_spin_hint">sole, ruote</string>
@@ -387,8 +386,13 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="anima_max">Non se ne possono aggiungere altri</string>
     <string name="anima_photo_error">Non riesco a usare questa foto</string>
     <string name="anima_preview_exit">Tocca per tornare</string>
-    <string name="video_wallpaper_from_photo">Da una foto</string>
     <string name="video_wallpaper_save">Salva video</string>
     <string name="video_wallpaper_saved">Salvato in Galleria, album Oxydian</string>
     <string name="video_wallpaper_save_error">Non sono riuscito a salvare il video</string>
+    <string name="anima_remove_light_one">Togli questa</string>
+    <string name="anima_remove_light_all">Togli tutte</string>
+    <string name="anima_remove_spin_one">Togli questo</string>
+    <string name="anima_remove_spin_all">Togli tutti</string>
+    <string name="anima_remove_flow">Togli tutto</string>
+    <string name="anima_remove_pick">Prima tocca quello da togliere</string>
 </resources>

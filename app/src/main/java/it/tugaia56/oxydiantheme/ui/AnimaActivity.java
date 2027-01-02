@@ -72,6 +72,7 @@ public class AnimaActivity extends AppCompatActivity {
     private TextView mEmpty, mTip, mPreviewHint;
     private final TextView[] mTools = new TextView[3];
     private SeekBar mSize, mSpeed;
+    private TextView mRemoveOne, mRemoveAll;
     private final ArrayList<View> mControls = new ArrayList<>();
     private OnBackPressedCallback mLeavePreview;
 
@@ -192,6 +193,18 @@ public class AnimaActivity extends AppCompatActivity {
         mSize = slider(root, R.string.anima_size, 100, this::sizeChanged);
         mSpeed = slider(root, R.string.anima_speed, AnimScene.SPEEDS - 1, this::speedChanged);
 
+        LinearLayout removal = new LinearLayout(this);
+        removal.setPadding(dp(10), dp(4), dp(10), 0);
+        mRemoveOne = pill(R.string.anima_remove_light_one, false, this::removeOne);
+        mRemoveAll = pill(R.string.anima_remove_light_all, false, this::removeAll);
+        for (TextView v : new TextView[]{mRemoveOne, mRemoveAll}) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(38), 1f);
+            lp.setMargins(dp(4), 0, dp(4), 0);
+            removal.addView(v, lp);
+        }
+        root.addView(removal);
+        mControls.add(removal);
+
         LinearLayout buttons = new LinearLayout(this);
         buttons.setPadding(dp(10), dp(8), dp(10), dp(12));
         TextView[] b = {pill(R.string.anima_undo, false, this::undo), pill(R.string.anima_preview, false, () -> preview(true)),
@@ -269,6 +282,10 @@ public class AnimaActivity extends AppCompatActivity {
             mTools[i].setTextColor(i == which ? accent : getColor(R.color.text));
         }
         mTip.setText(which == SPIN ? R.string.anima_tip_spin : which == FLOW ? R.string.anima_tip_flow : R.string.anima_tip_lights);
+        mRemoveOne.setVisibility(which == FLOW ? View.GONE : View.VISIBLE);   // lo scorrimento non ha pezzi singoli
+        mRemoveOne.setText(which == SPIN ? R.string.anima_remove_spin_one : R.string.anima_remove_light_one);
+        mRemoveAll.setText(which == SPIN ? R.string.anima_remove_spin_all
+                : which == FLOW ? R.string.anima_remove_flow : R.string.anima_remove_light_all);
         showSliders();
         mMarkers.refreshFlow();
     }
@@ -344,6 +361,42 @@ public class AnimaActivity extends AppCompatActivity {
             mScene.flow = s.flow;
             mScene.flowVersion++;
         }
+        mSpin = null;
+        mLight = null;
+        showSliders();
+        mMarkers.refreshFlow();
+    }
+
+    // ── Togli ────────────────────────────────────────────────────────────────
+
+    private void removeOne() {
+        if (mScene == null) return;
+        Object chosen = mTool == SPIN ? mSpin : mLight;
+        if (chosen == null) {
+            Toast.makeText(this, R.string.anima_remove_pick, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        remember(snapshot());
+        synchronized (mScene) {
+            if (mTool == SPIN) mScene.spins.remove(mSpin);
+            else mScene.lights.remove(mLight);
+        }
+        removed();
+    }
+
+    private void removeAll() {
+        if (mScene == null) return;
+        if (mTool == SPIN ? mScene.spins.isEmpty() : mTool == LIGHTS ? mScene.lights.isEmpty() : !mScene.hasFlow()) return;
+        remember(snapshot());
+        synchronized (mScene) {
+            if (mTool == SPIN) mScene.spins.clear();
+            else if (mTool == LIGHTS) mScene.lights.clear();
+            else mScene.clearFlow();
+        }
+        removed();
+    }
+
+    private void removed() {
         mSpin = null;
         mLight = null;
         showSliders();
@@ -683,8 +736,17 @@ public class AnimaActivity extends AppCompatActivity {
             } else if (mTool == LIGHTS) {
                 mPaint.setStyle(Paint.Style.STROKE);
                 for (AnimScene.Light l : mScene.lights) {
-                    mPaint.setColor(l == mLight ? accent : 0xFFFFFFFF);
-                    c.drawCircle(l.x * k, l.y * k, Math.max(dp(6), l.r * k), mPaint);
+                    float r = Math.max(dp(6), l.r * k);
+                    if (l == mLight) {
+                        mPaint.setStyle(Paint.Style.FILL);
+                        mPaint.setColor((accent & 0x00FFFFFF) | 0xB3000000);
+                        c.drawCircle(l.x * k, l.y * k, r, mPaint);
+                        mPaint.setStyle(Paint.Style.STROKE);
+                        mPaint.setColor(0xFFFFFFFF);
+                        c.drawCircle(l.x * k, l.y * k, r + dp(4), mPaint);
+                    }
+                    mPaint.setColor(0xFFFFFFFF);
+                    c.drawCircle(l.x * k, l.y * k, r, mPaint);
                 }
             }
         }

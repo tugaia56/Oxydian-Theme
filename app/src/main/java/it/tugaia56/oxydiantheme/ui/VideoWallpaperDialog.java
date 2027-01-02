@@ -60,12 +60,12 @@ final class VideoWallpaperDialog {
                 .setPositiveButton(R.string.video_wallpaper_pick, (d, w) -> pick.run())
                 .setNegativeButton(R.string.legend_close, null);
         if (active(a)) b.setNeutralButton(R.string.video_wallpaper_remove, (d, w) -> remove(a, changed));
-        // "Da una foto" e "Salva video" stanno nel corpo della finestra: i tre tasti in basso sono gia' occupati
+        // "Anima foto" e "Salva video" stanno nel corpo della finestra: i tre tasti in basso sono gia' occupati
         float d = a.getResources().getDisplayMetrics().density;
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding((int) (24 * d), (int) (8 * d), (int) (24 * d), 0);
-        TextView photo = bodyButton(box, R.string.video_wallpaper_from_photo);
+        TextView photo = bodyButton(box, R.string.anima_title);
         TextView save = VideoWallpaperService.videoFile(a).length() > 0 ? bodyButton(box, R.string.video_wallpaper_save) : null;
         b.setView(box);
         AlertDialog dialog = Dialogs.show(a, b);

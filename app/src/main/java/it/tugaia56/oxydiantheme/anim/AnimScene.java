@@ -73,6 +73,12 @@ public final class AnimScene {
         return s;
     }
 
+    /** Toglie tutto lo scorrimento. Il campo di prima resta intatto per "Annulla". */
+    public void clearFlow() {
+        flow = emptyFlow();
+        flowVersion++;
+    }
+
     public boolean hasFlow() {
         for (int i = 2; i < flow.length; i += 4) if (flow[i] != 0) return true;
         return false;

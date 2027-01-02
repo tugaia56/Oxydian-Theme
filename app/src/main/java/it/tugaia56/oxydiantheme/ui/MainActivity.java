@@ -417,7 +417,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView mSubPowerMenu;
     private TextView mSubBatPct;
     private TextView mSubNotifStyle, mSubToastStyle, mSubDialogStyle, mSubGradBorder, mSubCardBorder, mSubRoundness, mSubVolume, mSubNotifRadius;
-    private View mNotifRadiusRow, mNotifRadiusCard;
+    private View mNotifRadiusCard, mNotifRadiusSpacer, mVideoCard;
     private boolean mModuleToastStyleOn = false, mModuleDialogStyleOn = false;
     /** OxygenOS: il modulo Oxydian ha uno stile notifiche acceso (proprieta' persist.obsidian.dst.notif_preset): vince il suo raggio. */
     private boolean mModuleNotifStyleOn = false;
@@ -599,16 +599,6 @@ public class MainActivity extends AppCompatActivity {
         setCardHeight(volCard, ViewGroup.LayoutParams.WRAP_CONTENT);
         r3f.addView(volCard);
         mRoundnessRow = r3f;
-        // raggio degli angoli delle notifiche (solo OxygenOS): overlay della misura notification_corner_radius, senza Xposed
-        android.widget.LinearLayout r3g = new android.widget.LinearLayout(this);
-        r3g.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        r3p.addView(r3g, r3p.indexOfChild(r3f) + 1, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View nrCard = makeCard(R.string.card_cornerradius, s, this::showCornerRadiusMenu);
-        mNotifRadiusCard = nrCard;
-        mSubNotifRadius = s[0];
-        setCardHeight(nrCard, ViewGroup.LayoutParams.WRAP_CONTENT);
-        r3g.addView(nrCard);
-        mNotifRadiusRow = r3g;
         // menu di spegnimento (solo Android puro): sfondo e bordo, nella riga del tastierino PIN (al posto del posto libero)
         View pmCard = makeCard(R.string.card_powermenu, s, () -> openGroups(SYSTEMUI_PKG, new String[]{"pmbg", "pmborder", "pmbtnborder"}, R.string.card_powermenu));
         mSubPowerMenu = s[0];
@@ -639,19 +629,21 @@ public class MainActivity extends AppCompatActivity {
         mSwitchSpacer = new View(this);
         mSwitchSpacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
         r7.addView(mSwitchSpacer);
-        // Sfondo video e Anima foto: riga a parte
+        // Sfondo video (dentro c'e' anche "Anima foto") e, di fianco, il raggio degli angoli delle notifiche
         android.widget.LinearLayout r9 = new android.widget.LinearLayout(this);
         r9.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         ((ViewGroup) r7.getParent()).addView(r9, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View videoCard = makeCard(R.string.video_wallpaper, s, () -> VideoWallpaperDialog.show(this,
+        mVideoCard = makeCard(R.string.video_wallpaper, s, () -> VideoWallpaperDialog.show(this,
                 () -> mVideoPick.launch(new String[]{"video/*"}), this::refreshCards));
         mSubVideo = s[0];
-        setCardHeight(videoCard, ViewGroup.LayoutParams.WRAP_CONTENT);   // da sola nella riga: con MATCH_PARENT resterebbe alta zero
-        r9.addView(videoCard);
-        View animaCard = makeCard(R.string.anima_title, s, () -> startActivity(new android.content.Intent(this, AnimaActivity.class)));
-        s[0].setText(R.string.anima_card_sub);
-        setCardHeight(animaCard, ViewGroup.LayoutParams.WRAP_CONTENT);
-        r9.addView(animaCard);
+        r9.addView(mVideoCard);
+        // raggio (solo OxygenOS): overlay della misura notification_corner_radius, senza Xposed; altrove un posto libero
+        mNotifRadiusCard = makeCard(R.string.card_cornerradius, s, this::showCornerRadiusMenu);
+        mSubNotifRadius = s[0];
+        r9.addView(mNotifRadiusCard);
+        mNotifRadiusSpacer = new View(this);
+        mNotifRadiusSpacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
+        r9.addView(mNotifRadiusSpacer);
         refreshCards();
     }
 
@@ -1483,7 +1475,13 @@ public class MainActivity extends AppCompatActivity {
         // notifiche, toast, dialog e bordo sfumato come overlay: solo su Android puro (RisingOS, crDroid, ecc.); su OxygenOS li fa il modulo Oxydian
         if (mNotifStyleRow != null) mNotifStyleRow.setVisibility(SystemVariant.isPure() ? View.VISIBLE : View.GONE);
         if (mDialogStyleRow != null) mDialogStyleRow.setVisibility(SystemVariant.isPure() ? View.VISIBLE : View.GONE);
-        if (mNotifRadiusRow != null) mNotifRadiusRow.setVisibility(SystemVariant.isOos() ? View.VISIBLE : View.GONE);
+        if (mNotifRadiusCard != null) {
+            boolean oos = SystemVariant.isOos();
+            mNotifRadiusCard.setVisibility(oos ? View.VISIBLE : View.GONE);
+            mNotifRadiusSpacer.setVisibility(oos ? View.GONE : View.VISIBLE);
+            // due schede: stessa altezza; da sola accanto al posto libero: alta quanto il suo testo
+            setCardHeight(mVideoCard, oos ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
         if (mRoundnessRow != null) mRoundnessRow.setVisibility(SystemVariant.isPure() && !SystemVariant.isRising() ? View.VISIBLE : View.GONE);   // Tondezza e Stile del volume: su RisingOS niente (SystemUI non e' del Theme)
         // Tondezza angoli: su RisingOS non si vede nessun effetto (le finestre di sistema hanno forme proprie e SystemUI non e' del Theme): scheda nascosta
         if (mRoundCard != null) mRoundCard.setVisibility(SystemVariant.isRising() ? View.GONE : View.VISIBLE);
@@ -1535,7 +1533,7 @@ public class MainActivity extends AppCompatActivity {
         if (mSubNotifStyle != null) mSubNotifStyle.setText(OptionGroupsDialog.summary(this, SYSTEMUI_PKG, "notifstyle"));
         if (mSubVolume != null) mSubVolume.setText(OptionGroupsDialog.summary(this, SYSTEMUI_PKG, "volumestyle"));
         if (mSubNotifRadius != null) updateNotifRadiusCard();
-        if (SystemVariant.isOos() && mNotifRadiusRow != null) {
+        if (SystemVariant.isOos() && mNotifRadiusCard != null) {
             // il modulo con uno stile notifiche acceso usa il suo raggio: la scheda si spegne con una scritta
             com.topjohnwu.superuser.Shell.cmd("echo n=$(getprop persist.obsidian.dst.notif_preset)", "echo t=$(getprop persist.obsidian.dst.toast_preset)", "echo d=$(getprop persist.obsidian.dst.dlg_preset)", "echo c=$(getprop persist.obsidian.dst.corner_on)").submit(r -> {
                 boolean pn = false, pt = false, pd = false, cornerOff = false, cornerOn = false;

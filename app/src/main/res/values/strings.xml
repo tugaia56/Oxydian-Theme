@@ -365,7 +365,6 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="video_wallpaper_removed">Previous wallpaper restored</string>
     <string name="video_wallpaper_error">This video could not be used</string>
     <string name="anima_title">Animate photo</string>
-    <string name="anima_card_sub">Spin, Flow, Lights</string>
     <string name="anima_pick">Choose photo</string>
     <string name="anima_spin">Spin</string>
     <string name="anima_spin_hint">sun, wheels</string>
@@ -388,8 +387,13 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_max">No more can be added</string>
     <string name="anima_photo_error">This photo could not be used</string>
     <string name="anima_preview_exit">Tap to go back</string>
-    <string name="video_wallpaper_from_photo">From a photo</string>
     <string name="video_wallpaper_save">Save video</string>
     <string name="video_wallpaper_saved">Saved: Gallery, Oxydian album</string>
     <string name="video_wallpaper_save_error">Could not save the video</string>
+    <string name="anima_remove_light_one">Remove this one</string>
+    <string name="anima_remove_light_all">Remove all</string>
+    <string name="anima_remove_spin_one">Remove this one</string>
+    <string name="anima_remove_spin_all">Remove all</string>
+    <string name="anima_remove_flow">Remove all</string>
+    <string name="anima_remove_pick">First tap the one to remove</string>
 </resources>
