@@ -15,7 +15,7 @@ import it.tugaia56.oxydiantheme.utils.ThemePrefs;
 final class Dialogs {
     private Dialogs() {}
 
-    static void show(Context ctx, MaterialAlertDialogBuilder b) {
+    static AlertDialog show(Context ctx, MaterialAlertDialogBuilder b) {
         AlertDialog d = b.create();
         style(ctx, d);
         d.show();
@@ -24,6 +24,7 @@ final class Dialogs {
             android.widget.Button btn = d.getButton(which);
             if (btn != null) btn.setTextColor(acc);
         }
+        return d;
     }
 
     /** Finestra di lavoro in corso: non si chiude da sola ne' con un tocco fuori, mostra l'avanzamento e tiene lo schermo acceso. */

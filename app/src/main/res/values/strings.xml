@@ -388,4 +388,5 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_max">No more can be added</string>
     <string name="anima_photo_error">This photo could not be used</string>
     <string name="anima_preview_exit">Tap to go back</string>
+    <string name="video_wallpaper_from_photo">From a photo</string>
 </resources>

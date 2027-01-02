@@ -387,4 +387,5 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="anima_max">Non se ne possono aggiungere altri</string>
     <string name="anima_photo_error">Non riesco a usare questa foto</string>
     <string name="anima_preview_exit">Tocca per tornare</string>
+    <string name="video_wallpaper_from_photo">Da una foto</string>
 </resources>

@@ -6,11 +6,19 @@ import android.app.WallpaperManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.topjohnwu.superuser.Shell;
@@ -22,6 +30,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 import it.tugaia56.oxydiantheme.R;
+import it.tugaia56.oxydiantheme.utils.ThemePrefs;
 import it.tugaia56.oxydiantheme.utils.VideoWallpaperService;
 
 /** "Sfondo video": scelta del video, invio alla Home e ritorno allo sfondo di prima. */
@@ -44,7 +53,28 @@ final class VideoWallpaperDialog {
                 .setPositiveButton(R.string.video_wallpaper_pick, (d, w) -> pick.run())
                 .setNegativeButton(R.string.legend_close, null);
         if (active(a)) b.setNeutralButton(R.string.video_wallpaper_remove, (d, w) -> remove(a, changed));
-        Dialogs.show(a, b);
+        // "Da una foto" sta nel corpo della finestra: i tre tasti in basso sono gia' occupati
+        float d = a.getResources().getDisplayMetrics().density;
+        int accent = ThemePrefs.accentColor();
+        TextView photo = new TextView(a);
+        photo.setText(R.string.video_wallpaper_from_photo);
+        photo.setTextColor(accent);
+        photo.setTextSize(15);
+        photo.setTypeface(null, Typeface.BOLD);
+        photo.setGravity(Gravity.CENTER);
+        GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(22 * d);
+        pill.setStroke(Math.max(2, (int) d), accent);
+        photo.setBackground(pill);
+        FrameLayout box = new FrameLayout(a);
+        box.setPadding((int) (24 * d), (int) (16 * d), (int) (24 * d), 0);
+        box.addView(photo, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (44 * d)));
+        b.setView(box);
+        AlertDialog dialog = Dialogs.show(a, b);
+        photo.setOnClickListener(v -> {
+            dialog.dismiss();
+            a.startActivity(new Intent(a, AnimaActivity.class));
+        });
     }
 
     /** Copia il video nell'app (il file scelto puo' sparire) e apre la schermata di sistema che lo mette sulla Home. */
