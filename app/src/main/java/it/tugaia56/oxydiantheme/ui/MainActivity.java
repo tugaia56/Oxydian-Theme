@@ -643,9 +643,11 @@ public class MainActivity extends AppCompatActivity {
         android.widget.LinearLayout r9 = new android.widget.LinearLayout(this);
         r9.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         ((ViewGroup) r7.getParent()).addView(r9, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        r9.addView(makeCard(R.string.video_wallpaper, s, () -> VideoWallpaperDialog.show(this,
-                () -> mVideoPick.launch(new String[]{"video/*"}), this::refreshCards)));
+        View videoCard = makeCard(R.string.video_wallpaper, s, () -> VideoWallpaperDialog.show(this,
+                () -> mVideoPick.launch(new String[]{"video/*"}), this::refreshCards));
         mSubVideo = s[0];
+        setCardHeight(videoCard, ViewGroup.LayoutParams.WRAP_CONTENT);   // da sola nella riga: con MATCH_PARENT resterebbe alta zero
+        r9.addView(videoCard);
         View r9Spacer = new View(this);
         r9Spacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
         r9.addView(r9Spacer);
