@@ -35,6 +35,64 @@ public final class AnimRenderer {
             + "uniform vec4 uSpin[6];\n"
             + "uniform int uLightN;\n"
             + "uniform vec4 uLight[24];\n"
+            + "uniform float uSec;\n"      // durata del ciclo
+            + "uniform vec4 uFx;\n"        // nebbia, neve, pioggia, vintage: 0 o 1
+            + "uniform int uStarN;\n"      // stelle cadenti in un ciclo
+            + "float hash(vec2 c) { return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); }\n"
+            + "float noise(vec2 x) {\n"
+            + "  vec2 i = floor(x);\n"
+            + "  vec2 f = fract(x);\n"
+            + "  f = f * f * (3.0 - 2.0 * f);\n"
+            + "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);\n"
+            + "}\n"
+            // un piano di fiocchi: griglia che scende di un numero intero di celle in un ciclo, con righe che si ripetono
+            + "float flakes(vec2 q, float size, float radius, float speed, float share, float seed) {\n"
+            + "  float n = floor(speed * uSec / size + 0.5);\n"
+            + "  vec2 g = vec2(q.x / size, q.y / size - uT * n);\n"
+            + "  vec2 c = floor(g);\n"
+            + "  vec2 k = vec2(c.x + seed, mod(c.y, n));\n"
+            + "  if (hash(k) > share) return 0.0;\n"
+            + "  vec2 at = vec2(0.3 + 0.4 * hash(k + 17.0), 0.15 + 0.7 * hash(k + 41.0));\n"
+            + "  at.x += 0.18 * sin(6.2831853 * (uT * floor(uSec / 5.0) + hash(k + 73.0)));\n"
+            + "  float r = radius / size;\n"
+            + "  return 1.0 - smoothstep(r * 0.5, r * 1.3, length(fract(g) - at));\n"
+            + "}\n"
+            + "float drops(vec2 q) {\n"
+            + "  float n = floor(1.25 * uSec / 0.14 + 0.5);\n"
+            + "  float x = (q.x + q.y * 0.28) / 0.016;\n"
+            + "  float col = floor(x);\n"
+            + "  float y = q.y / 0.14 - uT * n + hash(vec2(col, 3.0));\n"
+            + "  vec2 k = vec2(col, mod(floor(y), n));\n"
+            + "  if (hash(k + 5.0) > 0.8) return 0.0;\n"
+            + "  float len = 0.18 + 0.16 * hash(k + 11.0);\n"
+            + "  float v = (fract(y) - (1.0 - len) * hash(k + 23.0)) / len;\n"
+            + "  if (v < 0.0 || v > 1.0) return 0.0;\n"
+            + "  float side = abs(fract(x) - 0.2 - 0.6 * hash(k + 31.0));\n"
+            + "  return (1.0 - smoothstep(0.03, 0.11, side)) * v * (0.3 + 0.4 * hash(k + 47.0));\n"
+            + "}\n"
+            + "float shooting(vec2 q) {\n"
+            + "  float sum = 0.0;\n"
+            + "  float wide = uSize.x / uSize.y;\n"
+            + "  for (int i = 0; i < 6; i++) {\n"
+            + "    if (i >= uStarN) break;\n"
+            + "    float id = float(i) + 1.0;\n"
+            + "    float start = (float(i) + 0.5 * hash(vec2(id, 1.0))) / float(uStarN);\n"
+            + "    float u = fract(uT - start) * uSec / 1.3;\n"
+            + "    if (u >= 1.0) continue;\n"
+            + "    float side = hash(vec2(id, 2.0)) < 0.5 ? -1.0 : 1.0;\n"
+            + "    vec2 dir = vec2(side * 0.89, 0.45);\n"
+            + "    vec2 from = vec2(wide * (0.15 + 0.7 * hash(vec2(id, 3.0))), 0.06 + 0.34 * hash(vec2(id, 4.0)));\n"
+            + "    vec2 head = from + dir * (u - 0.5) * 0.3;\n"
+            + "    float len = 0.14 * min(1.0, u * 3.0);\n"
+            + "    float along = clamp(dot(head - q, dir), 0.0, len);\n"
+            + "    float d = length(q - (head - dir * along));\n"
+            + "    float tail = 1.0 - along / max(len, 0.001);\n"
+            + "    float w = 0.0004 + 0.0016 * tail;\n"
+            + "    float light = (1.0 - smoothstep(w * 0.5, w * 1.5, d)) * tail + 0.6 * exp(-dot(q - head, q - head) / 0.000018);\n"
+            + "    sum += light * min(1.0, sin(3.1415927 * u) * 1.6);\n"
+            + "  }\n"
+            + "  return clamp(sum, 0.0, 1.0);\n"
+            + "}\n"
             + "void main() {\n"
             + "  vec2 p = vUv * uSize;\n"
             + "  vec3 col = texture2D(uPhoto, vUv).rgb;\n"
@@ -72,6 +130,36 @@ public final class AnimRenderer {
             + "    if (d2 < r * r * 9.0) {\n"
             + "      float g = exp(-d2 / (r * r)) * (0.12 + 0.5 * s) + exp(-d2 / (r * r * 0.06)) * (0.25 + 0.65 * s);\n"
             + "      col += (1.0 - col) * clamp(g * vec3(1.0, 0.94, 0.76), 0.0, 1.0);\n"
+            + "    }\n"
+            + "  }\n"
+            + "  vec2 q = p / uSize.y;\n"
+            + "  if (uFx.x > 0.5) {\n"    // nebbia: due veli che girano piano, piu' fitti in basso
+            + "    float th = 6.2831853 * uT;\n"
+            + "    vec2 o = vec2(cos(th), 0.35 * sin(th));\n"
+            + "    float n = 0.65 * noise(q * vec2(5.0, 11.0) + o * 0.9) + 0.35 * noise(q * vec2(11.0, 22.0) - o * 1.4 + 7.0);\n"
+            + "    n = clamp((n - 0.28) * 1.7, 0.0, 1.0);\n"
+            + "    float low = (vUv.y - 0.68) / 0.22;\n"
+            + "    col = mix(col, vec3(0.77, 0.80, 0.89), min(0.55, n * (0.18 + 0.4 * exp(-low * low))));\n"
+            + "  }\n"
+            + "  if (uFx.y > 0.5) {\n"    // neve: tre piani, i fiocchi vicini piu' grandi e veloci
+            + "    float snow = 0.7 * flakes(q, 0.035, 0.0012, 0.045, 0.6, 0.0) + 0.85 * flakes(q, 0.065, 0.0023, 0.07, 0.7, 31.0)\n"
+            + "        + 0.75 * flakes(q, 0.12, 0.0043, 0.11, 0.6, 67.0);\n"
+            + "    col = mix(col, vec3(1.0), clamp(snow, 0.0, 1.0));\n"
+            + "  }\n"
+            + "  if (uFx.z > 0.5) col = mix(col * 0.83, vec3(0.80, 0.86, 1.0), drops(q));\n"
+            + "  if (uStarN > 0) col = mix(col, vec3(1.0, 0.97, 0.88), shooting(q));\n"
+            + "  if (uFx.w > 0.5) {\n"    // vintage: seppia, bordi scuri, grana, righe
+            + "    float g = dot(col, vec3(0.3, 0.59, 0.11));\n"
+            + "    col = mix(col, vec3(g * 1.07 + 0.086, g * 0.94 + 0.055, g * 0.72 + 0.039), 0.82);\n"
+            + "    vec2 e = (vUv - 0.5) / 0.62;\n"
+            + "    col *= 1.0 - 0.55 * clamp(dot(e, e) - 0.25, 0.0, 1.0);\n"
+            + "    float frame = floor(uT * uSec * 12.0);\n"
+            + "    col *= 0.97 + 0.06 * hash(vec2(frame, 9.0));\n"
+            + "    col += (hash(floor(p / 2.5) + vec2(mod(frame, 37.0) * 13.0, mod(frame, 23.0) * 7.0)) - 0.5) * 0.1;\n"
+            + "    float slot = floor(frame / 5.0);\n"
+            + "    for (int i = 0; i < 2; i++) {\n"
+            + "      vec2 k = vec2(slot, float(i) * 5.0 + 1.0);\n"
+            + "      if (hash(k) < 0.6 && abs(p.x - uSize.x * hash(k + 2.0)) < uSize.y * 0.0008) col = mix(col, vec3(1.0, 0.95, 0.84), 0.3);\n"
             + "    }\n"
             + "  }\n"
             + "  gl_FragColor = vec4(col, 1.0);\n"
@@ -125,7 +213,7 @@ public final class AnimRenderer {
 
     /** t = posizione nel ciclo, da 0 a 1. */
     public void draw(AnimScene scene, float t) {
-        int spins, lights;
+        int spins, lights, fx, seconds;
         float flowCycles, lightCycles;
         synchronized (scene) {
             if (mFlowScene != scene || mFlowVersion != scene.flowVersion) {
@@ -157,6 +245,8 @@ public final class AnimRenderer {
             }
             flowCycles = scene.flowCycles();
             lightCycles = scene.lightCycles();
+            fx = scene.fx;
+            seconds = scene.loopSeconds();
         }
         GLES20.glUseProgram(mProgram);
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
@@ -175,11 +265,16 @@ public final class AnimRenderer {
         GLES20.glUniform4fv(loc("uSpin"), AnimScene.MAX_SPINS, mSpins, 0);
         GLES20.glUniform1i(loc("uLightN"), lights);
         GLES20.glUniform4fv(loc("uLight"), AnimScene.MAX_LIGHTS, mLights, 0);
+        GLES20.glUniform1f(loc("uSec"), seconds);
+        GLES20.glUniform4f(loc("uFx"), bit(fx, AnimScene.FOG), bit(fx, AnimScene.SNOW), bit(fx, AnimScene.RAIN), bit(fx, AnimScene.VINTAGE));
+        GLES20.glUniform1i(loc("uStarN"), (fx & AnimScene.STARS) != 0 ? seconds / 4 : 0);   // una ogni 4 secondi
         int pos = GLES20.glGetAttribLocation(mProgram, "aPos");
         GLES20.glEnableVertexAttribArray(pos);
         GLES20.glVertexAttribPointer(pos, 2, GLES20.GL_FLOAT, false, 0, mQuad);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
     }
+
+    private static float bit(int fx, int flag) { return (fx & flag) != 0 ? 1f : 0f; }
 
     private int loc(String name) { return GLES20.glGetUniformLocation(mProgram, name); }
 

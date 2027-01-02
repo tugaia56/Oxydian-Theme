@@ -383,7 +383,7 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_no_photo">Choose a photo to begin</string>
     <string name="anima_working">Preparing the video</string>
     <string name="anima_working_msg">This can take a minute. Do not close.</string>
-    <string name="anima_empty">Add a movement or a light first</string>
+    <string name="anima_empty">Add a movement, a light or an effect first</string>
     <string name="anima_max">No more can be added</string>
     <string name="anima_photo_error">This photo could not be used</string>
     <string name="anima_preview_exit">Tap to go back</string>
@@ -397,4 +397,12 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_remove_flow">Remove all</string>
     <string name="anima_remove_pick">First tap the one to remove</string>
     <string name="anima_tip_zoom">Two fingers: zoom in</string>
+    <string name="anima_fx">Effects</string>
+    <string name="anima_fx_hint">snow, fog</string>
+    <string name="anima_tip_fx">Tap an effect to turn it on or off</string>
+    <string name="anima_fx_fog">Fog</string>
+    <string name="anima_fx_snow">Snow</string>
+    <string name="anima_fx_rain">Rain</string>
+    <string name="anima_fx_vintage">Vintage</string>
+    <string name="anima_fx_stars">Shooting stars</string>
 </resources>

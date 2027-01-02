@@ -6,11 +6,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 /**
- * La "ricetta" di una foto animata: cerchi che girano, zone che scorrono, luci. Le coordinate sono in pixel del video.
+ * La "ricetta" di una foto animata: cerchi che girano, zone che scorrono, luci, effetti. Le coordinate sono in pixel del video.
  * Le velocita' sono scelte in modo che ogni movimento faccia un numero intero di giri nel ciclo: il video riparte senza scatti.
  */
 public final class AnimScene {
     public static final int MAX_SPINS = 6, MAX_LIGHTS = 24, FLOW_W = 270, SPEEDS = 6;
+    /** Effetti su tutta la foto, sommabili. */
+    public static final int FOG = 1, SNOW = 2, RAIN = 4, VINTAGE = 8, STARS = 16;
     /** Secondi per un giro completo, dal piu' lento al piu' veloce. */
     private static final int[] SPIN_SECONDS = {24, 12, 8, 6, 4, 3};
     /** Durata in secondi di un'onda del flusso e di un lampeggio delle luci. */
@@ -31,6 +33,7 @@ public final class AnimScene {
     public ArrayList<Spin> spins = new ArrayList<>();
     public ArrayList<Light> lights = new ArrayList<>();
     public int flowSpeed = 3, lightSpeed = 2;
+    public int fx;
     /** Campo del flusso, 4 byte per cella: direzione x, direzione y (128 = fermo), forza, 255. */
     public byte[] flow;
     /** Cambia a ogni modifica del flusso: chi disegna sa quando ricaricarlo. */
@@ -59,6 +62,7 @@ public final class AnimScene {
         float dx = (newWidth - width) / 2f;
         s.flowSpeed = flowSpeed;
         s.lightSpeed = lightSpeed;
+        s.fx = fx;
         for (Spin p : spins) s.spins.add(new Spin(p.x + dx, p.y, p.r, p.speed));
         for (Light l : lights) s.lights.add(new Light(l.x + dx, l.y, l.r));
         float cell = newWidth / (float) FLOW_W, old = width / (float) FLOW_W;
@@ -84,7 +88,7 @@ public final class AnimScene {
         return false;
     }
 
-    public boolean isEmpty() { return spins.isEmpty() && lights.isEmpty() && !hasFlow(); }
+    public boolean isEmpty() { return spins.isEmpty() && lights.isEmpty() && fx == 0 && !hasFlow(); }
 
     public int loopSeconds() { return spins.isEmpty() ? 12 : 24; }
 
@@ -129,7 +133,7 @@ public final class AnimScene {
     }
 
     public void write(DataOutputStream out) throws IOException {
-        out.writeInt(1);
+        out.writeInt(2);
         out.writeInt(width);
         out.writeInt(height);
         out.writeInt(flowSpeed);
@@ -139,11 +143,13 @@ public final class AnimScene {
         out.writeInt(lights.size());
         for (Light l : lights) { out.writeFloat(l.x); out.writeFloat(l.y); out.writeFloat(l.r); }
         out.write(flow);
+        out.writeInt(fx);
     }
 
     /** Legge una ricetta salvata per un video della stessa misura; null se non va bene. */
     public static AnimScene read(DataInputStream in, int width, int height) throws IOException {
-        if (in.readInt() != 1 || in.readInt() != width || in.readInt() != height) return null;
+        int version = in.readInt();
+        if (version < 1 || version > 2 || in.readInt() != width || in.readInt() != height) return null;
         AnimScene s = new AnimScene(width, height);
         s.flowSpeed = Math.max(0, Math.min(SPEEDS - 1, in.readInt()));
         s.lightSpeed = Math.max(0, Math.min(SPEEDS - 1, in.readInt()));
@@ -154,6 +160,7 @@ public final class AnimScene {
         n = in.readInt();
         for (int i = 0; i < n && i < MAX_LIGHTS; i++) s.lights.add(new Light(in.readFloat(), in.readFloat(), in.readFloat()));
         in.readFully(s.flow);
+        if (version >= 2) s.fx = in.readInt();
         return s;
     }
 }

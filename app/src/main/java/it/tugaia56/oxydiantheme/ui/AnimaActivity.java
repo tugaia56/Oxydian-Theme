@@ -59,7 +59,10 @@ import it.tugaia56.oxydiantheme.utils.VideoWallpaperService;
 /** "Anima foto": si sceglie una foto, si dice col dito cosa si muove e il risultato va sulla Home come sfondo video. */
 public class AnimaActivity extends AppCompatActivity {
 
-    private static final int SPIN = 0, FLOW = 1, LIGHTS = 2, UNDO_MAX = 20;
+    private static final int SPIN = 0, FLOW = 1, LIGHTS = 2, EFFECTS = 3, UNDO_MAX = 20;
+    private static final int[] FX_FLAGS = {AnimScene.FOG, AnimScene.SNOW, AnimScene.RAIN, AnimScene.VINTAGE, AnimScene.STARS};
+    private static final int[] FX_NAMES = {R.string.anima_fx_fog, R.string.anima_fx_snow, R.string.anima_fx_rain,
+            R.string.anima_fx_vintage, R.string.anima_fx_stars};
     private static final float ZOOM_MAX = 6f;
     private static final float[] WHOLE = {0f, 0f, 1f};
     /** Parte di foto inquadrata: angolo in alto a sinistra (da 0 a 1) e ingrandimento. Si sostituisce intero, mai modificato. */
@@ -74,7 +77,9 @@ public class AnimaActivity extends AppCompatActivity {
     private MarkerView mMarkers;
     private AspectFrame mFrame;
     private TextView mEmpty, mTip, mPreviewHint;
-    private final TextView[] mTools = new TextView[3];
+    private final TextView[] mTools = new TextView[4];
+    private final TextView[] mFx = new TextView[FX_FLAGS.length];
+    private LinearLayout mFxBox, mRemoval;
     private SeekBar mSize, mSpeed;
     private TextView mRemoveOne, mRemoveAll;
     private final ArrayList<View> mControls = new ArrayList<>();
@@ -92,6 +97,7 @@ public class AnimaActivity extends AppCompatActivity {
         final ArrayList<AnimScene.Spin> spins = new ArrayList<>();
         final ArrayList<AnimScene.Light> lights = new ArrayList<>();
         byte[] flow;
+        int fx;
     }
 
     private final ActivityResultLauncher<String[]> mPick =
@@ -169,10 +175,10 @@ public class AnimaActivity extends AppCompatActivity {
         LinearLayout tools = new LinearLayout(this);
         tools.setPadding(dp(10), dp(8), dp(10), 0);
         int[][] names = {{R.string.anima_spin, R.string.anima_spin_hint}, {R.string.anima_flow, R.string.anima_flow_hint},
-                {R.string.anima_lights, R.string.anima_lights_hint}};
-        for (int i = 0; i < 3; i++) {
+                {R.string.anima_lights, R.string.anima_lights_hint}, {R.string.anima_fx, R.string.anima_fx_hint}};
+        for (int i = 0; i < mTools.length; i++) {
             final int which = i;
-            TextView t = text("", 16, getColor(R.color.text));
+            TextView t = text("", 15, getColor(R.color.text));
             t.setGravity(Gravity.CENTER);
             android.text.SpannableString label = new android.text.SpannableString(getString(names[i][0]) + "\n" + getString(names[i][1]));
             int cut = getString(names[i][0]).length();
@@ -182,7 +188,7 @@ public class AnimaActivity extends AppCompatActivity {
             t.setOnClickListener(v -> tool(which));
             mTools[i] = t;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(56), 1f);
-            lp.setMargins(dp(4), 0, dp(4), 0);
+            lp.setMargins(dp(3), 0, dp(3), 0);
             tools.addView(t, lp);
         }
         root.addView(tools);
@@ -197,7 +203,26 @@ public class AnimaActivity extends AppCompatActivity {
         mSize = slider(root, R.string.anima_size, 100, this::sizeChanged);
         mSpeed = slider(root, R.string.anima_speed, AnimScene.SPEEDS - 1, this::speedChanged);
 
-        LinearLayout removal = new LinearLayout(this);
+        mFxBox = new LinearLayout(this);
+        mFxBox.setOrientation(LinearLayout.VERTICAL);
+        mFxBox.setPadding(dp(10), dp(4), dp(10), 0);
+        LinearLayout line = null;
+        for (int i = 0; i < FX_FLAGS.length; i++) {
+            final int flag = FX_FLAGS[i];
+            if (i == 0 || i == 3) {   // tre sopra, due sotto
+                line = new LinearLayout(this);
+                line.setPadding(0, dp(4), 0, dp(4));
+                mFxBox.addView(line);
+            }
+            mFx[i] = pill(FX_NAMES[i], false, () -> toggleEffect(flag));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(42), 1f);
+            lp.setMargins(dp(4), 0, dp(4), 0);
+            line.addView(mFx[i], lp);
+        }
+        root.addView(mFxBox);
+        mControls.add(mFxBox);
+
+        LinearLayout removal = mRemoval = new LinearLayout(this);
         removal.setPadding(dp(10), dp(4), dp(10), 0);
         mRemoveOne = pill(R.string.anima_remove_light_one, false, this::removeOne);
         mRemoveAll = pill(R.string.anima_remove_light_all, false, this::removeAll);
@@ -281,21 +306,47 @@ public class AnimaActivity extends AppCompatActivity {
     private void tool(int which) {
         mTool = which;
         int accent = ThemePrefs.accentColor();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < mTools.length; i++) {
             mTools[i].setBackground(shape(i == which ? (accent & 0x00FFFFFF) | 0x33000000 : 0));
             mTools[i].setTextColor(i == which ? accent : getColor(R.color.text));
         }
-        mTip.setText(getString(which == SPIN ? R.string.anima_tip_spin : which == FLOW ? R.string.anima_tip_flow : R.string.anima_tip_lights)
+        mTip.setText(getString(which == SPIN ? R.string.anima_tip_spin : which == FLOW ? R.string.anima_tip_flow
+                : which == LIGHTS ? R.string.anima_tip_lights : R.string.anima_tip_fx)
                 + "\n" + getString(R.string.anima_tip_zoom));
         mRemoveOne.setVisibility(which == FLOW ? View.GONE : View.VISIBLE);   // lo scorrimento non ha pezzi singoli
         mRemoveOne.setText(which == SPIN ? R.string.anima_remove_spin_one : R.string.anima_remove_light_one);
         mRemoveAll.setText(which == SPIN ? R.string.anima_remove_spin_all
                 : which == FLOW ? R.string.anima_remove_flow : R.string.anima_remove_light_all);
+        int sliders = which == EFFECTS ? View.GONE : View.VISIBLE;
+        ((View) mSize.getParent()).setVisibility(sliders);
+        ((View) mSpeed.getParent()).setVisibility(sliders);
+        mRemoval.setVisibility(sliders);
+        mFxBox.setVisibility(which == EFFECTS ? View.VISIBLE : View.GONE);
+        showEffects();
         showSliders();
         mMarkers.refreshFlow();
     }
 
+    private void showEffects() {
+        int accent = ThemePrefs.accentColor(), fx = mScene != null ? mScene.fx : 0;
+        for (int i = 0; i < mFx.length; i++) {
+            boolean on = (fx & FX_FLAGS[i]) != 0;
+            mFx[i].setBackground(shape(on ? accent : 0));
+            mFx[i].setTextColor(on ? getColor(R.color.bg) | 0xFF000000 : accent);
+        }
+    }
+
+    private void toggleEffect(int flag) {
+        if (mScene == null) return;
+        remember(snapshot());
+        synchronized (mScene) {
+            mScene.fx ^= flag;
+        }
+        showEffects();
+    }
+
     private void showSliders() {
+        if (mTool == EFFECTS) return;
         mSliderFromCode = true;
         mSize.setProgress(mSizeProgress[mTool]);
         int speed = 0;
@@ -337,6 +388,8 @@ public class AnimaActivity extends AppCompatActivity {
         mPreview = on;
         mLeavePreview.setEnabled(on);
         for (View v : mControls) v.setVisibility(on ? View.GONE : View.VISIBLE);
+        if (!on) tool(mTool);   // rimette nascosto quello che in questo strumento non c'e'
+
         mPreviewHint.setVisibility(on ? View.VISIBLE : View.GONE);
         if (on) mPreviewHint.postDelayed(() -> mPreviewHint.setVisibility(View.GONE), 2500);
         mMarkers.invalidate();
@@ -349,6 +402,7 @@ public class AnimaActivity extends AppCompatActivity {
         for (AnimScene.Spin p : mScene.spins) s.spins.add(new AnimScene.Spin(p.x, p.y, p.r, p.speed));
         for (AnimScene.Light l : mScene.lights) s.lights.add(new AnimScene.Light(l.x, l.y, l.r));
         s.flow = mScene.flow;
+        s.fx = mScene.fx;
         return s;
     }
 
@@ -364,10 +418,12 @@ public class AnimaActivity extends AppCompatActivity {
             mScene.spins = s.spins;
             mScene.lights = s.lights;
             mScene.flow = s.flow;
+            mScene.fx = s.fx;
             mScene.flowVersion++;
         }
         mSpin = null;
         mLight = null;
+        showEffects();
         showSliders();
         mMarkers.refreshFlow();
     }
@@ -549,6 +605,7 @@ public class AnimaActivity extends AppCompatActivity {
         mLight = null;
         mEmpty.setVisibility(View.GONE);
         mFrame.setAspect(scene.width, scene.height);
+        showEffects();
         showSliders();
         mMarkers.refreshFlow();
     }
@@ -832,6 +889,10 @@ public class AnimaActivity extends AppCompatActivity {
             mLastY = y;
             mDirX = mDirY = 0;
             if (mTool == FLOW) return;
+            if (mTool == EFFECTS) {   // gli effetti si scelgono coi tasti, sulla foto non si disegna
+                mDrawing = false;
+                return;
+            }
             synchronized (mScene) {
                 if (mTool == SPIN) {
                     mSpin = null;

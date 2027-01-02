@@ -382,7 +382,7 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="anima_no_photo">Scegli una foto per cominciare</string>
     <string name="anima_working">Preparo il video</string>
     <string name="anima_working_msg">Può volerci un minuto. Non chiudere.</string>
-    <string name="anima_empty">Prima aggiungi un movimento o una luce</string>
+    <string name="anima_empty">Prima aggiungi un movimento, una luce o un effetto</string>
     <string name="anima_max">Non se ne possono aggiungere altri</string>
     <string name="anima_photo_error">Non riesco a usare questa foto</string>
     <string name="anima_preview_exit">Tocca per tornare</string>
@@ -396,4 +396,12 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="anima_remove_flow">Togli tutto</string>
     <string name="anima_remove_pick">Prima tocca quello da togliere</string>
     <string name="anima_tip_zoom">Due dita: ingrandisci</string>
+    <string name="anima_fx">Effetti</string>
+    <string name="anima_fx_hint">neve, nebbia</string>
+    <string name="anima_tip_fx">Tocca un effetto per metterlo o toglierlo</string>
+    <string name="anima_fx_fog">Nebbia</string>
+    <string name="anima_fx_snow">Neve</string>
+    <string name="anima_fx_rain">Pioggia</string>
+    <string name="anima_fx_vintage">Vintage</string>
+    <string name="anima_fx_stars">Stelle cadenti</string>
 </resources>
