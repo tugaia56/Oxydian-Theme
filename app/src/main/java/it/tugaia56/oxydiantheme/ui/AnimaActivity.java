@@ -62,6 +62,7 @@ public class AnimaActivity extends AppCompatActivity {
     private static final int SPIN = 0, FLOW = 1, LIGHTS = 2, UNDO_MAX = 20;
 
     private AnimScene mScene;
+    private int mBase = 1080;   // larghezza di uno schermo in pixel del video: le grandezze si misurano su questa
     private volatile Bitmap mPhoto;
     private volatile boolean mPhotoDirty;
 
@@ -284,9 +285,9 @@ public class AnimaActivity extends AppCompatActivity {
 
     private float sizePx(int tool) {
         float p = mSizeProgress[tool] / 100f;
-        if (tool == SPIN) return (0.04f + 0.31f * p) * mScene.width;
-        if (tool == FLOW) return (0.03f + 0.17f * p) * mScene.width;
-        return (0.008f + 0.06f * p) * mScene.width;
+        if (tool == SPIN) return (0.04f + 0.31f * p) * mBase;
+        if (tool == FLOW) return (0.03f + 0.17f * p) * mBase;
+        return (0.008f + 0.06f * p) * mBase;
     }
 
     private void sizeChanged(int progress) {
@@ -355,23 +356,33 @@ public class AnimaActivity extends AppCompatActivity {
 
     private File sceneFile() { return new File(getFilesDir(), "anima.bin"); }
 
-    /** Misura del video: lo schermo intero, largo al massimo 1080 e alto un multiplo di 8. */
-    private Size videoSize() {
+    /** Misura di uno schermo nel video: largo al massimo 1080 e alto un multiplo di 8. */
+    private Size screenSize() {
         android.graphics.Rect r = getWindowManager().getMaximumWindowMetrics().getBounds();
         int w = Math.min(r.width(), r.height()), h = Math.max(r.width(), r.height());
         int vw = Math.min(1080, w) & ~1;
         return new Size(vw, Math.round(h * (float) vw / w / 8f) * 8);
     }
 
-    /** La foto ritagliata al centro per riempire tutto lo schermo. */
-    private Bitmap cover(ImageDecoder.Source source, Size size) throws java.io.IOException {
+    /** Una foto piu' larga dello schermo resta larga (fino a due schermi): sulla Home scorre con le pagine. */
+    private static Size videoSize(Size screen, Size photo) {
+        int w = Math.round(screen.getHeight() * (float) photo.getWidth() / photo.getHeight() / 8f) * 8;
+        w = Math.max(screen.getWidth(), Math.min(screen.getWidth() * 2 & ~7, w));
+        return new Size(w - screen.getWidth() < 48 ? screen.getWidth() : w, screen.getHeight());
+    }
+
+    /** La foto ritagliata al centro per riempire tutta l'altezza dello schermo. */
+    private Bitmap cover(ImageDecoder.Source source, Size screen) throws java.io.IOException {
+        final Size[] out_ = new Size[1];
         Bitmap b = ImageDecoder.decodeBitmap(source, (decoder, info, src) -> {
             Size s = info.getSize();
+            Size size = out_[0] = videoSize(screen, s);
             float k = Math.max(size.getWidth() / (float) s.getWidth(), size.getHeight() / (float) s.getHeight());
             if (k < 1) decoder.setTargetSize((int) Math.ceil(s.getWidth() * k), (int) Math.ceil(s.getHeight() * k));
             decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
         });
+        Size size = out_[0];
         Bitmap out = Bitmap.createBitmap(size.getWidth(), size.getHeight(), Bitmap.Config.ARGB_8888);
         float k = Math.max(size.getWidth() / (float) b.getWidth(), size.getHeight() / (float) b.getHeight());
         Matrix m = new Matrix();
@@ -384,18 +395,31 @@ public class AnimaActivity extends AppCompatActivity {
 
     /** All'apertura: l'ultimo lavoro, altrimenti lo sfondo fisso della Home. */
     private void load() {
-        final Size size = videoSize();
+        final Size size = screenSize();
+        mBase = size.getWidth();
         new Thread(() -> {
             Bitmap photo = null;
             AnimScene scene = null;
             try {
                 if (photoFile().isFile()) {
                     Bitmap b = BitmapFactory.decodeFile(photoFile().getPath());
-                    if (b != null && b.getWidth() == size.getWidth() && b.getHeight() == size.getHeight()) photo = b;
+                    if (b != null && b.getHeight() == size.getHeight() && b.getWidth() >= size.getWidth()
+                            && b.getWidth() <= size.getWidth() * 2) photo = b;
                 }
                 if (photo != null && sceneFile().isFile()) {
                     try (DataInputStream in = new DataInputStream(new FileInputStream(sceneFile()))) {
-                        scene = AnimScene.read(in, size.getWidth(), size.getHeight());
+                        scene = AnimScene.read(in, photo.getWidth(), photo.getHeight());
+                    }
+                }
+                // lavoro salvato quando la foto veniva tagliata a uno schermo: si riallarga, senza perdere niente
+                File previous = VideoWallpaperService.previousFile(this);
+                if (photo != null && photo.getWidth() == size.getWidth() && previous.length() > 0) {
+                    Bitmap wide = cover(ImageDecoder.createSource(previous), size);
+                    if (wide.getWidth() > photo.getWidth() && centred(wide, photo)) {
+                        if (scene != null) scene = scene.widen(wide.getWidth());
+                        photo = wide;
+                        savePhoto(photo);
+                        if (scene != null) write(scene);
                     }
                 }
                 if (photo == null) {
@@ -417,8 +441,23 @@ public class AnimaActivity extends AppCompatActivity {
         }).start();
     }
 
+    /** "narrow" e' il pezzo centrale di "wide"? Confronto a campione. */
+    private static boolean centred(Bitmap wide, Bitmap narrow) {
+        int dx = (wide.getWidth() - narrow.getWidth()) / 2, total = 0, count = 0;
+        for (int y = 20; y < narrow.getHeight(); y += 60) {
+            for (int x = 20; x < narrow.getWidth(); x += 60) {
+                int a = wide.getPixel(x + dx, y), b = narrow.getPixel(x, y);
+                total += Math.abs(((a >> 16) & 255) - ((b >> 16) & 255)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255))
+                        + Math.abs((a & 255) - (b & 255));
+                count += 3;
+            }
+        }
+        return total / Math.max(1, count) < 12;
+    }
+
     private void pick(Uri uri) {
-        final Size size = videoSize();
+        final Size size = screenSize();
+        mBase = size.getWidth();
         new Thread(() -> {
             Bitmap photo = null;
             try {
@@ -456,10 +495,13 @@ public class AnimaActivity extends AppCompatActivity {
     }
 
     private void saveScene() {
-        if (mScene == null) return;
+        if (mScene != null) write(mScene);
+    }
+
+    private void write(AnimScene scene) {
         try (DataOutputStream out = new DataOutputStream(new FileOutputStream(sceneFile()))) {
-            synchronized (mScene) {
-                mScene.write(out);
+            synchronized (scene) {
+                scene.write(out);
             }
         } catch (Throwable t) {
             Log.w("OxyTheme", "anima save: " + t);
@@ -682,7 +724,7 @@ public class AnimaActivity extends AppCompatActivity {
                 if (mTool == SPIN) {
                     mSpin = null;
                     for (AnimScene.Spin s : mScene.spins) {
-                        if (Math.hypot(x - s.x, y - s.y) < Math.max(s.r * 0.7f, mScene.width * 0.05f)) mSpin = s;
+                        if (Math.hypot(x - s.x, y - s.y) < Math.max(s.r * 0.7f, mBase * 0.05f)) mSpin = s;
                     }
                     if (mSpin == null) {
                         if (mScene.spins.size() >= AnimScene.MAX_SPINS) {
@@ -693,14 +735,14 @@ public class AnimaActivity extends AppCompatActivity {
                         mScene.spins.add(mSpin);
                         keep();
                     } else {
-                        mSizeProgress[SPIN] = Math.max(0, Math.min(100, Math.round((mSpin.r / mScene.width - 0.04f) / 0.31f * 100)));
+                        mSizeProgress[SPIN] = Math.max(0, Math.min(100, Math.round((mSpin.r / mBase - 0.04f) / 0.31f * 100)));
                     }
                     mGrabX = mSpin.x - x;
                     mGrabY = mSpin.y - y;
                 } else {
                     mLight = null;
                     for (AnimScene.Light l : mScene.lights) {
-                        if (Math.hypot(x - l.x, y - l.y) < Math.max(l.r * 1.5f, mScene.width * 0.04f)) mLight = l;
+                        if (Math.hypot(x - l.x, y - l.y) < Math.max(l.r * 1.5f, mBase * 0.04f)) mLight = l;
                     }
                     if (mLight == null) {
                         if (mScene.lights.size() >= AnimScene.MAX_LIGHTS) {
@@ -711,7 +753,7 @@ public class AnimaActivity extends AppCompatActivity {
                         mScene.lights.add(mLight);
                         keep();
                     } else {
-                        mSizeProgress[LIGHTS] = Math.max(0, Math.min(100, Math.round((mLight.r / mScene.width - 0.008f) / 0.06f * 100)));
+                        mSizeProgress[LIGHTS] = Math.max(0, Math.min(100, Math.round((mLight.r / mBase - 0.008f) / 0.06f * 100)));
                     }
                     mGrabX = mLight.x - x;
                     mGrabY = mLight.y - y;

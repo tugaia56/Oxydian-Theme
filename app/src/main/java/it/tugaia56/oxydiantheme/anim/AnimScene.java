@@ -53,6 +53,26 @@ public final class AnimScene {
         return f;
     }
 
+    /** La stessa ricetta su una foto piu' larga, con quella di prima al centro. */
+    public AnimScene widen(int newWidth) {
+        AnimScene s = new AnimScene(newWidth, height);
+        float dx = (newWidth - width) / 2f;
+        s.flowSpeed = flowSpeed;
+        s.lightSpeed = lightSpeed;
+        for (Spin p : spins) s.spins.add(new Spin(p.x + dx, p.y, p.r, p.speed));
+        for (Light l : lights) s.lights.add(new Light(l.x + dx, l.y, l.r));
+        float cell = newWidth / (float) FLOW_W, old = width / (float) FLOW_W;
+        for (int cy = 0; cy < s.flowH; cy++) {
+            for (int cx = 0; cx < FLOW_W; cx++) {
+                float x = (cx + 0.5f) * cell - dx;
+                int ox = (int) Math.floor(x / old), oy = (int) ((cy + 0.5f) * cell / old);
+                if (ox < 0 || ox >= FLOW_W || oy >= flowH) continue;
+                System.arraycopy(flow, (oy * FLOW_W + ox) * 4, s.flow, (cy * FLOW_W + cx) * 4, 4);
+            }
+        }
+        return s;
+    }
+
     public boolean hasFlow() {
         for (int i = 2; i < flow.length; i += 4) if (flow[i] != 0) return true;
         return false;

@@ -41,7 +41,7 @@ public final class AnimRenderer {
             + "  vec4 f = texture2D(uFlow, vUv);\n"
             + "  if (f.b > 0.004) {\n"
             + "    vec2 dir = (f.rg * 255.0 - 128.0) / 127.0;\n"
-            + "    float amp = uSize.x * 0.032;\n"
+            + "    float amp = uSize.y * 0.0145;\n"
             + "    float a = fract(uT * uFlowCycles);\n"
             + "    float b = fract(uT * uFlowCycles + 0.5);\n"
             + "    vec3 ca = texture2D(uPhoto, (p - dir * (a - 0.5) * amp) / uSize).rgb;\n"

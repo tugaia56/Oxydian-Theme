@@ -47,13 +47,13 @@ public final class AnimExporter {
             mCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
             MediaCodecInfo.VideoCapabilities caps = mCodec.getCodecInfo()
                     .getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).getVideoCapabilities();
-            if (!caps.isSizeSupported(width, height)) {   // telefono che non codifica cosi' alto: video piu' piccolo
-                height = Math.round(height * 720f / width / 8f) * 8;
-                width = 720;
+            for (float k = 0.9f; !caps.isSizeSupported(width, height) && k > 0.35f; k -= 0.1f) {   // video piu' piccolo
+                width = Math.round(scene.width * k / 8f) * 8;
+                height = Math.round(scene.height * k / 8f) * 8;
             }
             MediaFormat format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height);
             format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
-            format.setInteger(MediaFormat.KEY_BIT_RATE, 6_000_000);
+            format.setInteger(MediaFormat.KEY_BIT_RATE, (int) (6_000_000L * Math.max(width, 1080) / 1080));
             format.setInteger(MediaFormat.KEY_FRAME_RATE, FPS);
             format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2);
             mCodec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);

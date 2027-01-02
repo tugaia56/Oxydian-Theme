@@ -4,6 +4,7 @@ import android.app.WallpaperColors;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Rect;
 import android.media.MediaPlayer;
 import android.service.wallpaper.WallpaperService;
 import android.util.Log;
@@ -11,7 +12,10 @@ import android.view.SurfaceHolder;
 
 import java.io.File;
 
-/** Sfondo della Home fatto da un video in ripetizione, senza audio. Gira solo quando lo si vede. */
+/**
+ * Sfondo della Home fatto da un video in ripetizione, senza audio. Gira solo quando lo si vede. Un video piu' largo dello
+ * schermo scorre con le pagine della Home: la parte da mostrare la disegna {@link VideoScroller}.
+ */
 public class VideoWallpaperService extends WallpaperService {
 
     public static File videoFile(Context c) {
@@ -30,12 +34,21 @@ public class VideoWallpaperService extends WallpaperService {
 
     private final class VideoEngine extends Engine {
         private MediaPlayer mPlayer;
+        private VideoScroller mScreen;
         private long mStamp;
+        private float mOffset = 0.5f;   // pagina della Home: 0 la prima, 1 l'ultima
 
         @Override
         public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
             if (mPlayer == null) open();
+            else if (mScreen != null) mScreen.resize(width, height);
+        }
+
+        @Override
+        public void onOffsetsChanged(float xOffset, float yOffset, float xStep, float yStep, int xPixels, int yPixels) {
+            mOffset = xOffset;
+            if (mScreen != null) mScreen.setOffset(xOffset);
         }
 
         @Override
@@ -64,11 +77,14 @@ public class VideoWallpaperService extends WallpaperService {
                 MediaPlayer p = new MediaPlayer();
                 mPlayer = p;
                 p.setDataSource(f.getAbsolutePath());
-                p.setSurface(holder.getSurface());   // setDisplay() non va: gli sfondi non possono tenere acceso lo schermo
+                Rect size = holder.getSurfaceFrame();
+                mScreen = new VideoScroller(holder.getSurface(), size.width(), size.height());
+                mScreen.setOffset(mOffset);
+                p.setSurface(mScreen.input());
                 p.setLooping(true);
                 p.setVolume(0f, 0f);
                 p.prepare();
-                p.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
+                mScreen.setVideoSize(p.getVideoWidth(), p.getVideoHeight());
                 mStamp = f.lastModified();
                 if (isVisible()) p.start();
                 else p.seekTo(0);
@@ -79,11 +95,16 @@ public class VideoWallpaperService extends WallpaperService {
         }
 
         private void release() {
-            if (mPlayer == null) return;
-            try {
-                mPlayer.release();
-            } catch (Throwable ignored) {}
-            mPlayer = null;
+            if (mPlayer != null) {
+                try {
+                    mPlayer.release();
+                } catch (Throwable ignored) {}
+                mPlayer = null;
+            }
+            if (mScreen != null) {
+                mScreen.release();
+                mScreen = null;
+            }
         }
 
         @Override
