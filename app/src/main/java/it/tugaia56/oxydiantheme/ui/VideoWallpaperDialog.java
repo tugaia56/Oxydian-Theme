@@ -62,29 +62,33 @@ final class VideoWallpaperDialog {
                 Log.w("OxyTheme", "video wallpaper copy: " + t);
             }
             if (ok && !was) keepPrevious(a);
-            final boolean done = ok;
-            new Handler(Looper.getMainLooper()).post(() -> {
-                if (a.isFinishing()) return;
-                if (!done) {
-                    Toast.makeText(a, R.string.video_wallpaper_error, Toast.LENGTH_LONG).show();
-                } else if (was) {
-                    Toast.makeText(a, R.string.video_wallpaper_changed, Toast.LENGTH_LONG).show();
-                } else {
-                    try {
-                        a.startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                                        new ComponentName(a, VideoWallpaperService.class)));
-                    } catch (Throwable t) {
-                        Toast.makeText(a, R.string.video_wallpaper_error, Toast.LENGTH_LONG).show();
-                    }
-                }
-                changed.run();
-            });
+            deliver(a, ok, was, changed);
         }).start();
     }
 
+    /** Il video e' al suo posto (ok): la prima volta apre la schermata di sistema che lo mette sulla Home. */
+    static void deliver(Activity a, boolean ok, boolean was, Runnable changed) {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (a.isFinishing()) return;
+            if (!ok) {
+                Toast.makeText(a, R.string.video_wallpaper_error, Toast.LENGTH_LONG).show();
+            } else if (was) {
+                Toast.makeText(a, R.string.video_wallpaper_changed, Toast.LENGTH_LONG).show();
+            } else {
+                try {
+                    a.startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                            .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                                    new ComponentName(a, VideoWallpaperService.class)));
+                } catch (Throwable t) {
+                    Toast.makeText(a, R.string.video_wallpaper_error, Toast.LENGTH_LONG).show();
+                }
+            }
+            changed.run();
+        });
+    }
+
     /** Salva l'immagine fissa di adesso (con root: l'app da sola non puo' leggerla). */
-    private static void keepPrevious(Context c) {
+    static void keepPrevious(Context c) {
         try {
             if (WallpaperManager.getInstance(c).getWallpaperInfo() != null) return;   // era gia' uno sfondo animato
             File f = VideoWallpaperService.previousFile(c);

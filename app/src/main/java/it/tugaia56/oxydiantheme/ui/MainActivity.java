@@ -639,7 +639,7 @@ public class MainActivity extends AppCompatActivity {
         mSwitchSpacer = new View(this);
         mSwitchSpacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
         r7.addView(mSwitchSpacer);
-        // Sfondo video: riga a parte, con un posto libero per tenere la card a meta' larghezza
+        // Sfondo video e Anima foto: riga a parte
         android.widget.LinearLayout r9 = new android.widget.LinearLayout(this);
         r9.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         ((ViewGroup) r7.getParent()).addView(r9, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -648,9 +648,10 @@ public class MainActivity extends AppCompatActivity {
         mSubVideo = s[0];
         setCardHeight(videoCard, ViewGroup.LayoutParams.WRAP_CONTENT);   // da sola nella riga: con MATCH_PARENT resterebbe alta zero
         r9.addView(videoCard);
-        View r9Spacer = new View(this);
-        r9Spacer.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, 0, 1f));
-        r9.addView(r9Spacer);
+        View animaCard = makeCard(R.string.anima_title, s, () -> startActivity(new android.content.Intent(this, AnimaActivity.class)));
+        s[0].setText(R.string.anima_card_sub);
+        setCardHeight(animaCard, ViewGroup.LayoutParams.WRAP_CONTENT);
+        r9.addView(animaCard);
         refreshCards();
     }
 

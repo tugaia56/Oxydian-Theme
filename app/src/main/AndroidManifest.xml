@@ -33,6 +33,11 @@
             android:name=".ui.CategoriesActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.AnimaActivity"
+            android:screenOrientation="portrait"
+            android:exported="false" />
+
         <service
             android:name=".utils.UpdateJobService"
             android:exported="false"
