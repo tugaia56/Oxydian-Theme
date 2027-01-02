@@ -4,17 +4,21 @@ import android.app.Activity;
 import android.app.WallpaperInfo;
 import android.app.WallpaperManager;
 import android.content.ComponentName;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,6 +32,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import it.tugaia56.oxydiantheme.R;
 import it.tugaia56.oxydiantheme.utils.ThemePrefs;
@@ -53,28 +60,74 @@ final class VideoWallpaperDialog {
                 .setPositiveButton(R.string.video_wallpaper_pick, (d, w) -> pick.run())
                 .setNegativeButton(R.string.legend_close, null);
         if (active(a)) b.setNeutralButton(R.string.video_wallpaper_remove, (d, w) -> remove(a, changed));
-        // "Da una foto" sta nel corpo della finestra: i tre tasti in basso sono gia' occupati
+        // "Da una foto" e "Salva video" stanno nel corpo della finestra: i tre tasti in basso sono gia' occupati
         float d = a.getResources().getDisplayMetrics().density;
-        int accent = ThemePrefs.accentColor();
-        TextView photo = new TextView(a);
-        photo.setText(R.string.video_wallpaper_from_photo);
-        photo.setTextColor(accent);
-        photo.setTextSize(15);
-        photo.setTypeface(null, Typeface.BOLD);
-        photo.setGravity(Gravity.CENTER);
-        GradientDrawable pill = new GradientDrawable();
-        pill.setCornerRadius(22 * d);
-        pill.setStroke(Math.max(2, (int) d), accent);
-        photo.setBackground(pill);
-        FrameLayout box = new FrameLayout(a);
-        box.setPadding((int) (24 * d), (int) (16 * d), (int) (24 * d), 0);
-        box.addView(photo, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (44 * d)));
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (24 * d), (int) (8 * d), (int) (24 * d), 0);
+        TextView photo = bodyButton(box, R.string.video_wallpaper_from_photo);
+        TextView save = VideoWallpaperService.videoFile(a).length() > 0 ? bodyButton(box, R.string.video_wallpaper_save) : null;
         b.setView(box);
         AlertDialog dialog = Dialogs.show(a, b);
         photo.setOnClickListener(v -> {
             dialog.dismiss();
             a.startActivity(new Intent(a, AnimaActivity.class));
         });
+        if (save != null) save.setOnClickListener(v -> {
+            dialog.dismiss();
+            saveCopy(a);
+        });
+    }
+
+    private static TextView bodyButton(LinearLayout box, int label) {
+        Context c = box.getContext();
+        float d = c.getResources().getDisplayMetrics().density;
+        int accent = ThemePrefs.accentColor();
+        TextView t = new TextView(c);
+        t.setText(label);
+        t.setTextColor(accent);
+        t.setTextSize(15);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(22 * d);
+        pill.setStroke(Math.max(2, (int) d), accent);
+        t.setBackground(pill);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (44 * d));
+        lp.topMargin = (int) (8 * d);
+        box.addView(t, lp);
+        return t;
+    }
+
+    /** Copia il video della Home in Movies/Oxydian: cosi' si vede in Galleria e si puo' mandare a qualcuno. */
+    private static void saveCopy(Activity a) {
+        new Thread(() -> {
+            ContentResolver resolver = a.getContentResolver();
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME,
+                    "sfondo_" + new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(new Date()) + ".mp4");
+            values.put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Oxydian");
+            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri copy = null;
+            boolean ok = false;
+            try {
+                copy = resolver.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values);
+                try (InputStream in = new FileInputStream(VideoWallpaperService.videoFile(a));
+                     OutputStream out = resolver.openOutputStream(copy)) {
+                    copy(in, out);
+                }
+                values.clear();
+                values.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                resolver.update(copy, values, null, null);
+                ok = true;
+            } catch (Throwable t) {
+                Log.w("OxyTheme", "video wallpaper save: " + t);
+                if (copy != null) resolver.delete(copy, null, null);
+            }
+            final int message = ok ? R.string.video_wallpaper_saved : R.string.video_wallpaper_save_error;
+            new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(a, message, Toast.LENGTH_LONG).show());
+        }).start();
     }
 
     /** Copia il video nell'app (il file scelto puo' sparire) e apre la schermata di sistema che lo mette sulla Home. */

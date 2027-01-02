@@ -389,4 +389,7 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_photo_error">This photo could not be used</string>
     <string name="anima_preview_exit">Tap to go back</string>
     <string name="video_wallpaper_from_photo">From a photo</string>
+    <string name="video_wallpaper_save">Save video</string>
+    <string name="video_wallpaper_saved">Saved: Gallery, Oxydian album</string>
+    <string name="video_wallpaper_save_error">Could not save the video</string>
 </resources>
