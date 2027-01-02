@@ -332,7 +332,7 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="cr_hint">Per mettere il Theme al comando, spegni l’interruttore degli angoli nel modulo.</string>
     <string name="cr_all">Tutti insieme</string>
     <string name="cr_mixed">Valori diversi</string>
-    <string name="cr_module_on">deciso dal modulo Oxydian</string>
+    <string name="cr_module_on">Oxydian-xposed</string>
     <string name="card_roundness">Tondezza angoli</string>
     <string name="card_volumestyle">Stile del volume</string>
     <string name="pick_opacity">Opacità: %1$d%%</string>
@@ -357,7 +357,7 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="rom_changed_now">Rifai adesso</string>
     <string name="rom_changed_later">Più tardi</string>
     <string name="video_wallpaper">Sfondo video</string>
-    <string name="video_wallpaper_message">Scegli un video per la Home. Si muove solo quando vedi la Home.\n\nNella schermata dopo scegli solo la Home.</string>
+    <string name="video_wallpaper_message">Mette un video come sfondo della Home. Si muove solo quando vedi la Home. Se il video è largo, scorre con le pagine.\n\n• <b>Scegli video:</b> usi un video che hai già\n• <b>Anima foto:</b> crei il video da una foto\n• <b>Salva video:</b> lo copia in Galleria\n• <b>Togli:</b> rimette lo sfondo di prima\n\nLa prima volta, nella schermata dopo, scegli solo la Home.</string>
     <string name="video_wallpaper_pick">Scegli video</string>
     <string name="video_wallpaper_remove">Togli</string>
     <string name="video_wallpaper_changed">Video cambiato</string>
