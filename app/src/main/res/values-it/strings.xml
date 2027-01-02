@@ -395,4 +395,5 @@ Gli overlay vengono tolti e le varianti spariscono dalla lista. Per toglierli de
     <string name="anima_remove_spin_all">Togli tutti</string>
     <string name="anima_remove_flow">Togli tutto</string>
     <string name="anima_remove_pick">Prima tocca quello da togliere</string>
+    <string name="anima_tip_zoom">Due dita: ingrandisci</string>
 </resources>

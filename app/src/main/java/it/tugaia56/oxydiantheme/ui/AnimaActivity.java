@@ -60,6 +60,10 @@ import it.tugaia56.oxydiantheme.utils.VideoWallpaperService;
 public class AnimaActivity extends AppCompatActivity {
 
     private static final int SPIN = 0, FLOW = 1, LIGHTS = 2, UNDO_MAX = 20;
+    private static final float ZOOM_MAX = 6f;
+    private static final float[] WHOLE = {0f, 0f, 1f};
+    /** Parte di foto inquadrata: angolo in alto a sinistra (da 0 a 1) e ingrandimento. Si sostituisce intero, mai modificato. */
+    private volatile float[] mView = WHOLE;
 
     private AnimScene mScene;
     private int mBase = 1080;   // larghezza di uno schermo in pixel del video: le grandezze si misurano su questa
@@ -281,7 +285,8 @@ public class AnimaActivity extends AppCompatActivity {
             mTools[i].setBackground(shape(i == which ? (accent & 0x00FFFFFF) | 0x33000000 : 0));
             mTools[i].setTextColor(i == which ? accent : getColor(R.color.text));
         }
-        mTip.setText(which == SPIN ? R.string.anima_tip_spin : which == FLOW ? R.string.anima_tip_flow : R.string.anima_tip_lights);
+        mTip.setText(getString(which == SPIN ? R.string.anima_tip_spin : which == FLOW ? R.string.anima_tip_flow : R.string.anima_tip_lights)
+                + "\n" + getString(R.string.anima_tip_zoom));
         mRemoveOne.setVisibility(which == FLOW ? View.GONE : View.VISIBLE);   // lo scorrimento non ha pezzi singoli
         mRemoveOne.setText(which == SPIN ? R.string.anima_remove_spin_one : R.string.anima_remove_light_one);
         mRemoveAll.setText(which == SPIN ? R.string.anima_remove_spin_all
@@ -537,6 +542,7 @@ public class AnimaActivity extends AppCompatActivity {
     private void show(Bitmap photo, AnimScene scene) {
         mScene = scene;
         mPhoto = photo;
+        mView = WHOLE;
         mPhotoDirty = true;
         mUndo.clear();
         mSpin = null;
@@ -641,6 +647,8 @@ public class AnimaActivity extends AppCompatActivity {
                 mDrawn = scene;
                 mRenderer.setPhoto(photo);
             }
+            float[] v = mPreview ? WHOLE : mView;
+            mRenderer.setView(v[0], v[1], v[2]);
             long loop = scene.loopSeconds() * 1000L;
             mRenderer.draw(scene, (SystemClock.uptimeMillis() % loop) / (float) loop);
         }
@@ -677,7 +685,8 @@ public class AnimaActivity extends AppCompatActivity {
         private Bitmap mFlowTint;
         private State mBefore;
         private float mLastX, mLastY, mDirX, mDirY, mGrabX, mGrabY;
-        private boolean mDrawing, mMoved;
+        private boolean mDrawing, mMoved, mPushed, mPinching;
+        private float mStartSpan, mStartZoom, mAnchorX, mAnchorY;
 
         MarkerView(Context c) { super(c); }
 
@@ -699,17 +708,18 @@ public class AnimaActivity extends AppCompatActivity {
         @Override
         protected void onDraw(Canvas c) {
             if (mScene == null || mPreview) return;
-            float k = getWidth() / (float) mScene.width;
+            float[] v = mView;
+            float z = v[2], k = getWidth() / (float) mScene.width * z, ox = v[0] * getWidth() * z, oy = v[1] * getHeight() * z;
             int accent = ThemePrefs.accentColor();
             if (mTool == FLOW && mFlowTint != null) {
                 mPaint.setAlpha(255);
                 mPaint.setFilterBitmap(true);
-                c.drawBitmap(mFlowTint, null, new RectF(0, 0, getWidth(), getHeight()), mPaint);
+                c.drawBitmap(mFlowTint, null, new RectF(-ox, -oy, getWidth() * z - ox, getHeight() * z - oy), mPaint);
             }
             mPaint.setStrokeWidth(dp(2));
             if (mTool == SPIN) {
                 for (AnimScene.Spin s : mScene.spins) {
-                    float x = s.x * k, y = s.y * k, r = s.r * k;
+                    float x = s.x * k - ox, y = s.y * k - oy, r = s.r * k;
                     if (s == mSpin) {
                         mPaint.setStyle(Paint.Style.FILL);
                         mPaint.setColor((accent & 0x00FFFFFF) | 0x33000000);
@@ -736,17 +746,17 @@ public class AnimaActivity extends AppCompatActivity {
             } else if (mTool == LIGHTS) {
                 mPaint.setStyle(Paint.Style.STROKE);
                 for (AnimScene.Light l : mScene.lights) {
-                    float r = Math.max(dp(6), l.r * k);
+                    float r = Math.max(dp(6), l.r * k), x = l.x * k - ox, y = l.y * k - oy;
                     if (l == mLight) {
                         mPaint.setStyle(Paint.Style.FILL);
                         mPaint.setColor((accent & 0x00FFFFFF) | 0xB3000000);
-                        c.drawCircle(l.x * k, l.y * k, r, mPaint);
+                        c.drawCircle(x, y, r, mPaint);
                         mPaint.setStyle(Paint.Style.STROKE);
                         mPaint.setColor(0xFFFFFFFF);
-                        c.drawCircle(l.x * k, l.y * k, r + dp(4), mPaint);
+                        c.drawCircle(x, y, r + dp(4), mPaint);
                     }
                     mPaint.setColor(0xFFFFFFFF);
-                    c.drawCircle(l.x * k, l.y * k, r, mPaint);
+                    c.drawCircle(x, y, r, mPaint);
                 }
             }
         }
@@ -758,9 +768,19 @@ public class AnimaActivity extends AppCompatActivity {
                 return true;
             }
             if (mScene == null) return false;
-            float k = getWidth() / (float) mScene.width;
-            float x = e.getX() / k, y = e.getY() / k;
             int action = e.getActionMasked();
+            if (action == MotionEvent.ACTION_POINTER_DOWN) {
+                startPinch(e);
+                return true;
+            }
+            if (action == MotionEvent.ACTION_DOWN) mPinching = false;
+            if (mPinching) {   // finche' non si alzano tutte le dita non si disegna
+                if (action == MotionEvent.ACTION_MOVE && e.getPointerCount() >= 2) pinch(e);
+                return true;
+            }
+            float[] v = mView;
+            float k = getWidth() / (float) mScene.width * v[2];
+            float x = (e.getX() + v[0] * getWidth() * v[2]) / k, y = (e.getY() + v[1] * getHeight() * v[2]) / k;
             if (action == MotionEvent.ACTION_DOWN) {
                 getParent().requestDisallowInterceptTouchEvent(true);
                 down(x, y);
@@ -774,7 +794,37 @@ public class AnimaActivity extends AppCompatActivity {
             return true;
         }
 
+        /** Due dita: si ingrandisce e si sposta la foto. */
+        private void startPinch(MotionEvent e) {
+            if (!mPinching) {
+                // il primo dito, appoggiato un attimo prima, puo' aver gia' messo qualcosa: si rimette com'era
+                if (mPushed && e.getEventTime() - e.getDownTime() < 350) undo();
+                mPushed = false;
+                mDrawing = false;
+                mBefore = null;
+                mPinching = true;
+            }
+            float[] v = mView;
+            mStartSpan = span(e);
+            mStartZoom = v[2];
+            mAnchorX = v[0] + (e.getX(0) + e.getX(1)) / 2f / getWidth() / v[2];
+            mAnchorY = v[1] + (e.getY(0) + e.getY(1)) / 2f / getHeight() / v[2];
+        }
+
+        private void pinch(MotionEvent e) {
+            float zoom = Math.max(1f, Math.min(ZOOM_MAX, mStartZoom * span(e) / mStartSpan)), max = 1f - 1f / zoom;
+            float x = mAnchorX - (e.getX(0) + e.getX(1)) / 2f / getWidth() / zoom;
+            float y = mAnchorY - (e.getY(0) + e.getY(1)) / 2f / getHeight() / zoom;
+            mView = new float[]{Math.max(0f, Math.min(max, x)), Math.max(0f, Math.min(max, y)), zoom};
+            invalidate();
+        }
+
+        private float span(MotionEvent e) {
+            return Math.max(1f, (float) Math.hypot(e.getX(0) - e.getX(1), e.getY(0) - e.getY(1)));
+        }
+
         private void down(float x, float y) {
+            mPushed = false;
             mBefore = snapshot();
             mMoved = false;
             mDrawing = true;
@@ -786,7 +836,7 @@ public class AnimaActivity extends AppCompatActivity {
                 if (mTool == SPIN) {
                     mSpin = null;
                     for (AnimScene.Spin s : mScene.spins) {
-                        if (Math.hypot(x - s.x, y - s.y) < Math.max(s.r * 0.7f, mBase * 0.05f)) mSpin = s;
+                        if (Math.hypot(x - s.x, y - s.y) < Math.max(s.r * 0.7f, mBase * 0.05f / mView[2])) mSpin = s;
                     }
                     if (mSpin == null) {
                         if (mScene.spins.size() >= AnimScene.MAX_SPINS) {
@@ -804,7 +854,7 @@ public class AnimaActivity extends AppCompatActivity {
                 } else {
                     mLight = null;
                     for (AnimScene.Light l : mScene.lights) {
-                        if (Math.hypot(x - l.x, y - l.y) < Math.max(l.r * 1.5f, mBase * 0.04f)) mLight = l;
+                        if (Math.hypot(x - l.x, y - l.y) < Math.max(l.r * 1.5f, mBase * 0.04f / mView[2])) mLight = l;
                     }
                     if (mLight == null) {
                         if (mScene.lights.size() >= AnimScene.MAX_LIGHTS) {
@@ -831,7 +881,10 @@ public class AnimaActivity extends AppCompatActivity {
 
         /** Mette da parte lo stato di prima del gesto, una volta sola. */
         private void keep() {
-            if (mBefore != null) remember(mBefore);
+            if (mBefore != null) {
+                remember(mBefore);
+                mPushed = true;
+            }
             mBefore = null;
         }
 
@@ -850,7 +903,7 @@ public class AnimaActivity extends AppCompatActivity {
                         mScene.flow = mScene.flow.clone();   // quello di prima resta intatto per "Annulla"
                         keep();
                     }
-                    mScene.stroke(mLastX, mLastY, x, y, dx, dy, sizePx(FLOW));
+                    mScene.stroke(mLastX, mLastY, x, y, dx, dy, sizePx(FLOW) / mView[2]);   // ingrandito, il tratto e' piu' fine
                 }
                 mDirX = dx;
                 mDirY = dy;

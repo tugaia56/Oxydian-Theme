@@ -396,4 +396,5 @@ Overlays are removed and variants disappear from the list. A reboot is needed to
     <string name="anima_remove_spin_all">Remove all</string>
     <string name="anima_remove_flow">Remove all</string>
     <string name="anima_remove_pick">First tap the one to remove</string>
+    <string name="anima_tip_zoom">Two fingers: zoom in</string>
 </resources>

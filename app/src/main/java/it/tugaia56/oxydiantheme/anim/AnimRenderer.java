@@ -12,9 +12,10 @@ import java.nio.FloatBuffer;
 public final class AnimRenderer {
 
     private static final String VERTEX = "attribute vec2 aPos;\n"
+            + "uniform vec4 uView;\n"
             + "varying vec2 vUv;\n"
             + "void main() {\n"
-            + "  vUv = vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5);\n"
+            + "  vUv = uView.xy + vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5) * uView.zw;\n"
             + "  gl_Position = vec4(aPos, 0.0, 1.0);\n"
             + "}\n";
 
@@ -82,6 +83,15 @@ public final class AnimRenderer {
     private final float[] mSpins = new float[AnimScene.MAX_SPINS * 4];
     private final float[] mLights = new float[AnimScene.MAX_LIGHTS * 4];
     private ByteBuffer mFlowBuffer;
+
+    private float mViewX, mViewY, mViewZoom = 1f;
+
+    /** Ingrandimento dell'anteprima: angolo in alto a sinistra (da 0 a 1 della foto) e quante volte. Il video usa tutta la foto. */
+    public void setView(float x, float y, float zoom) {
+        mViewX = x;
+        mViewY = y;
+        mViewZoom = zoom;
+    }
 
     /** Da chiamare con il contesto grafico attivo. */
     public void init() {
@@ -156,6 +166,7 @@ public final class AnimRenderer {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
         GLES20.glUniform1i(loc("uPhoto"), 0);
         GLES20.glUniform1i(loc("uFlow"), 1);
+        GLES20.glUniform4f(loc("uView"), mViewX, mViewY, 1f / mViewZoom, 1f / mViewZoom);
         GLES20.glUniform2f(loc("uSize"), scene.width, scene.height);
         GLES20.glUniform1f(loc("uT"), t);
         GLES20.glUniform1f(loc("uFlowCycles"), flowCycles);
